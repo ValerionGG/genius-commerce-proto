@@ -43,6 +43,7 @@ s{color:var(--ink3);font-weight:500;margin-left:6px;font-size:.85em}
 .modes button.on{background:var(--ink);color:#fff}
 .ghost{font-size:13px;font-weight:600;color:var(--ink2);padding:8px 12px;border-radius:999px;border:1px solid var(--line2)}
 .ghost:hover{background:#fff}
+.sync{font-size:12px;font-weight:700;color:var(--ink3);white-space:nowrap}.sync::before{content:'●';margin-right:5px}.sync.on{color:var(--mint)}
 
 /* ---------- scène ---------- */
 .stage{display:grid;gap:24px;padding:18px 20px 40px;max-width:1640px;margin:0 auto}
@@ -358,6 +359,7 @@ body[data-mode=pro] .p-main{overflow:visible}
     <button data-mode="pro"><span>Commerçant</span></button>
     <button data-mode="concept"><span>Concept</span></button>
   </nav>
+  <span class="sync" id="sync" hidden></span>
   <button class="ghost" id="reset" title="Remettre la démo à zéro">↺ Réinitialiser</button>
 </header>
 
@@ -2803,6 +2805,114 @@ GC.SEED_REVIEWS = {
 
 </script>
 <script>
+/* Synchro entre appareils (téléphone du client ↔ écran du commerçant).
+   Pas de serveur à nous : un relais public (ntfy.sh) transporte les changements dans un « salon » au nom aléatoire.
+   Ne partent jamais : e-mail et numéro saisis. Seul l’identifiant masqué (ex. 06 •• •• •• 78) est transmis.
+   Pour un vrai produit : remplacer ce fichier par un vrai backend (voir l’étude). */
+(function () {
+  const GC = window.GC, RELAY = 'https://ntfy.sh/';
+  if (!/^https?:$/.test(location.protocol)) return;
+
+  const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
+  const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { } return v; };
+  const fromUrl = (new URLSearchParams(location.search).get('r') || '').replace(/[^a-z0-9]/g, '').slice(0, 24);
+  const room = fromUrl.length >= 12 ? ls('gc-room', fromUrl) : (ls('gc-room') || ls('gc-room', rnd(16)));
+  const dev = ls('gc-dev') || ls('gc-dev', rnd(8));
+  const topic = 'salon-' + room;
+  let snap = new Map(), es = null, open = false, applying = false;
+
+  const ser = v => JSON.stringify(v, (k, x) => k === 'fresh' ? undefined : x);
+  const ascii = s => s.replace(/[\u0080-￿]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+  const keyOf = x => x.id || (x.who + '|' + x.text);
+
+  /* photo de tout ce qui se partage : clé « collection|identifiant » → JSON */
+  function take() {
+    const S = GC.S, m = new Map();
+    const arr = (c, list) => (list || []).forEach(x => m.set(c + '|' + keyOf(x), ser(x)));
+    const map = (c, o) => Object.keys(o || {}).forEach(k => m.set(c + '|' + k, ser(o[k])));
+    arr('offers', S.offers); arr('res', S.me.res); arr('tickets', S.me.tickets); arr('msgs', S.me.msgs);
+    arr('consents', S.consents); arr('campaigns', S.campaigns);
+    GC.MERCHANTS.forEach(x => { arr('ev:' + x.id, S.events[x.id]); arr('rev:' + x.id, S.reviews[x.id]); });
+    map('rel', S.me.rel); map('scans', S.scans); map('done', S.done);
+    if (S.me.name || S.me.email || S.me.phone) m.set('alias|_', ser(GC.meName()));
+    return m;
+  }
+
+  function listFor(c) {
+    const S = GC.S;
+    if (c.startsWith('ev:')) return S.events[c.slice(3)] || (S.events[c.slice(3)] = []);
+    if (c.startsWith('rev:')) return S.reviews[c.slice(4)] || (S.reviews[c.slice(4)] = []);
+    return { offers: S.offers, res: S.me.res, tickets: S.me.tickets, msgs: S.me.msgs, consents: S.consents, campaigns: S.campaigns }[c];
+  }
+  const mapFor = c => ({ rel: GC.S.me.rel, scans: GC.S.scans, done: GC.S.done }[c]);
+
+  function apply(ops) {
+    const S = GC.S, mode = document.body.dataset.mode;
+    ops.forEach(op => {
+      if (op.reset) { const keep = S.mode; GC.S = GC.fresh(); GC.S.mode = keep; return; }
+      if (op.c === 'alias') { GC.S.me.alias = op.v; return; }
+      const mp = mapFor(op.c);
+      if (mp) { mp[op.k] = op.v; return; }
+      const list = listFor(op.c); if (!list) return;
+      const i = list.findIndex(x => keyOf(x) === op.k);
+      if (op.del) { if (i >= 0) list.splice(i, 1); return; }
+      if (i >= 0) { Object.assign(list[i], op.v); return; }
+      list.unshift(op.v);
+      if (op.c.startsWith('ev:')) {
+        op.v.fresh = true; if (list.length > 60) list.length = 60;
+        if (mode === 'pro' && GC.S.pro.mid === op.c.slice(3)) GC.toast(op.v.ico + ' ' + op.v.title, 'pro');
+      }
+      if (op.c === 'msgs' && mode !== 'pro') GC.toast(GC.CHANNELS[op.v.channel].ico + ' ' + GC.CHANNELS[op.v.channel].label + ' reçu : ' + op.v.title, 'life');
+    });
+  }
+
+  function post(ops) {
+    fetch(RELAY + topic, { method: 'POST', body: ascii(JSON.stringify({ d: dev, ops })) }).catch(() => { });
+  }
+  function send(ops) {
+    let batch = [], size = 0;
+    ops.forEach(op => { const n = ascii(JSON.stringify(op)).length; if (size + n > 2800 && batch.length) { post(batch); batch = []; size = 0; } batch.push(op); size += n; });
+    if (batch.length) post(batch);
+  }
+
+  function push() {
+    if (applying) return;
+    const cur = take(), ops = [];
+    cur.forEach((v, key) => { if (snap.get(key) !== v) { const i = key.indexOf('|'); ops.push({ c: key.slice(0, i), k: key.slice(i + 1), v: JSON.parse(v) }); } });
+    snap.forEach((v, key) => { if (!cur.has(key) && key.startsWith('offers|')) ops.push({ c: 'offers', k: key.slice(7), del: 1 }); });
+    snap = cur;
+    if (ops.length) send(ops);
+  }
+
+  function status() {
+    const el = document.getElementById('sync'); if (!el) return;
+    el.hidden = false; el.className = 'sync' + (open ? ' on' : ''); el.textContent = open ? 'Synchro en direct' : 'Synchro coupée';
+    el.title = 'Les appareils qui ouvrent un QR de cet écran partagent la même démo.';
+  }
+
+  function connect() {
+    const last = ls('gc-last-' + room);
+    es = new EventSource(RELAY + topic + '/sse?since=' + (last || '2h'));
+    es.onopen = () => { open = true; status(); };
+    es.onerror = () => { open = false; status(); es.close(); setTimeout(connect, 2500); };
+    es.onmessage = e => {
+      let o, m; try { o = JSON.parse(e.data); if (o.event !== 'message') return; ls('gc-last-' + room, o.id); m = JSON.parse(o.message); } catch (x) { return; }
+      if (!m || m.d === dev || !Array.isArray(m.ops)) return;
+      applying = true; apply(m.ops); snap = take(); applying = false;
+      GC.render();
+    };
+  }
+
+  GC.sync = {
+    room, push,
+    rebase: () => { snap = take(); },
+    reset: () => { snap = take(); send([{ reset: 1 }]); },
+    start: () => { snap = take(); status(); connect(); }
+  };
+})();
+
+</script>
+<script>
 /* Genius Commerce · moteur : état, événements temps réel, consentements, messages */
 (function () {
   const KEY = 'gc-state-v2';
@@ -2840,12 +2950,13 @@ GC.SEED_REVIEWS = {
       scans: {}, done: {}
     };
   }
+  GC.fresh = fresh;
   GC.load = function () {
     try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 2) return s; } catch (e) { }
     return fresh();
   };
   GC.save = function () { try { localStorage.setItem(KEY, JSON.stringify(GC.S)); } catch (e) { } };
-  GC.reset = function () { GC.S = fresh(); GC.S.mode = document.body.dataset.mode; GC.save(); GC.render(); GC.toast('Démo remise à zéro'); };
+  GC.reset = function () { GC.S = fresh(); GC.S.mode = document.body.dataset.mode; GC.sync && GC.sync.reset(); GC.save(); GC.render(); GC.toast('Démo remise à zéro'); };
 
   /* ---------- relation client ↔ commerce ---------- */
   GC.rel = mid => GC.S.me.rel[mid];
@@ -2857,8 +2968,9 @@ GC.SEED_REVIEWS = {
     const me = GC.S.me;
     if (me.name) return me.name;
     if (me.email) return me.email.replace(/^(.).*(@.*)$/, '$1•••$2');
+    if (me.phone && me.phone.includes('•')) return me.phone;
     if (me.phone) return me.phone.replace(/\s/g, '').replace(/^(\d{2})\d+(\d{2})$/, '$1 •• •• •• $2');
-    return 'Visiteur anonyme';
+    return me.alias || 'Visiteur anonyme';
   };
   GC.contactFor = ch => ch === 'email' ? GC.S.me.email : ch === 'sms' ? GC.S.me.phone : ch === 'app' ? 'Genius Life' : '';
 
@@ -2905,7 +3017,7 @@ GC.SEED_REVIEWS = {
     const transac = !msg.topic;
     if (rel.channel === 'none') return false;
     if (!transac && !(rel.follow && rel.topics.includes(msg.topic))) return false;
-    GC.S.me.msgs.unshift({ id: GC.uid('m'), ts: Date.now(), mid, channel: rel.channel, to: GC.contactFor(rel.channel), read: false, transac, ...msg });
+    GC.S.me.msgs.unshift({ id: GC.uid('m'), ts: Date.now(), mid, channel: rel.channel, read: false, transac, ...msg });
     const ch = GC.CHANNELS[rel.channel];
     if (document.body.dataset.mode !== 'pro') GC.toast(ch.ico + ' ' + ch.label + ' reçu : ' + msg.title, 'life');
     return true;
@@ -2936,7 +3048,7 @@ GC.SEED_REVIEWS = {
   };
   GC.qrUrl = function (mid, type) {
     const base = location.protocol === 'file:' ? 'https://genius.link/' : location.origin + location.pathname;
-    return base + '#/' + mid + '/' + (type || 'store');
+    return base + (GC.sync ? '?r=' + GC.sync.room : '') + '#/' + mid + '/' + (type || 'store');
   };
 
   /* ---------- parcours guidé ---------- */
@@ -2966,10 +3078,12 @@ GC.SEED_REVIEWS = {
     document.querySelectorAll('[data-scroll]').forEach(el => { if (keep[el.dataset.scroll]) el.scrollTop = keep[el.dataset.scroll]; });
     Object.values(GC.S.events).forEach(l => l.forEach(e => delete e.fresh));
     GC.save();
+    GC.sync && GC.sync.push();
   };
 
   GC.boot = function () {
     GC.S = GC.load();
+    GC.sync && GC.sync.start();
     if (innerWidth < 980 && GC.S.mode === 'duo') GC.S.mode = 'client';
     /* lien d’un vrai QR : #/commerce/type */
     const m = location.hash.match(/^#\/([a-z]+)\/([a-z]+)/);
@@ -2985,7 +3099,7 @@ GC.SEED_REVIEWS = {
     document.addEventListener('keydown', e => { if (e.key === 'Escape') { GC.sheet(''); if (GC.S.me.sheet) { GC.S.me.sheet = null; GC.render(); } } });
     document.getElementById('modes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { GC.S.mode = b.dataset.mode; GC.render(); scrollTo(0, 0); } });
     document.getElementById('reset').addEventListener('click', GC.reset);
-    addEventListener('storage', e => { if (e.key === KEY && e.newValue) { const mode = GC.S.mode; GC.S = JSON.parse(e.newValue); GC.S.mode = mode; GC.render(); } });
+    addEventListener('storage', e => { if (e.key === KEY && e.newValue) { const mode = GC.S.mode; GC.S = JSON.parse(e.newValue); GC.S.mode = mode; GC.sync && GC.sync.rebase(); GC.render(); } });
     GC.render();
   };
 })();
@@ -3089,7 +3203,7 @@ GC.SEED_REVIEWS = {
       '<p class="hint">Ce que le client reçoit vraiment : SMS, e-mail ou notification. Simulés ici.</p>' +
       (list.length ? list.map(x => {
         const m = GC.M(x.mid), ch = GC.CHANNELS[x.channel];
-        return '<div class="msg ' + x.channel + '"><div class="msg-h"><span class="ch">' + ch.ico + ' ' + (x.channel === 'app' ? 'Notification' : ch.label) + '</span><small>' + GC.hm(x.ts) + (x.to && x.channel !== 'app' ? ' · ' + esc(x.to) : '') + '</small></div>' +
+        return '<div class="msg ' + x.channel + '"><div class="msg-h"><span class="ch">' + ch.ico + ' ' + (x.channel === 'app' ? 'Notification' : ch.label) + '</span><small>' + GC.hm(x.ts) + (x.channel !== 'app' && GC.contactFor(x.channel) ? ' · ' + esc(GC.contactFor(x.channel)) : '') + '</small></div>' +
           '<b>' + esc(m.name) + ' : ' + esc(x.title) + '</b><p>' + esc(x.body) + '</p>' +
           '<div class="msg-f"><button class="lnk" data-act="openShop" data-mid="' + m.id + '">Ouvrir ' + esc(m.name) + ' ›</button>' +
           (x.transac ? '<em>Message de service</em>' : '<button class="lnk mute" data-act="openPrefs" data-mid="' + m.id + '">Ne plus recevoir</button>') + '</div></div>';
@@ -3273,7 +3387,7 @@ GC.SEED_REVIEWS = {
   A.openAsk = d => { me().sheet = { type: 'ask', mid: d.mid }; GC.render(); };
   A.sheetReview = function () {
     const s = me().sheet; if (!s.stars) return GC.toast('Choisissez une note', 'life');
-    GC.S.reviews[s.mid].unshift({ who: GC.meName(), stars: s.stars, text: (s.val || '').trim() || '(sans commentaire)', ago: 'à l’instant', mine: true });
+    GC.S.reviews[s.mid].unshift({ id: GC.uid('v'), who: GC.meName(), stars: s.stars, text: (s.val || '').trim() || '(sans commentaire)', ago: 'à l’instant', mine: true });
     GC.emit(s.mid, '⭐', 'Nouvel avis : ' + s.stars + '/5', (s.val || '').trim() || 'Sans commentaire', s.stars <= 2 ? 'bad' : 'ok');
     me().sheet = null; GC.toast('Merci pour votre avis', 'life'); GC.render();
   };
