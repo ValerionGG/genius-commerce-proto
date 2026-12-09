@@ -275,6 +275,9 @@ body[data-mode=pro] .p-main{overflow:visible}
 .aud>div{display:flex;gap:10px;align-items:center;border-radius:14px;padding:12px}.aud b{font-size:26px}
 .aud span{font-size:13px;font-weight:600;line-height:1.25}.aud small{display:block;font-weight:500;margin-top:2px}
 .aud-ok{background:var(--mint-s)}.aud-no{background:#EEE8DC}
+.aud>.aud-cost{grid-column:1/-1;background:#fff;border:1px solid var(--line);flex-wrap:wrap}.aud-cost b{color:var(--gold)}.aud-cost span{flex:1;min-width:150px}
+.aud-cost em{font-style:normal;font-weight:700;font-size:13px;color:#065F43;background:var(--mint-s);padding:8px 12px;border-radius:10px;line-height:1.25}.aud-cost em small{color:#065F43}
+.aud>.chk{grid-column:1/-1;display:block;padding:2px 4px;font-size:13.5px;font-weight:600;cursor:pointer}.chk input{width:18px;height:18px;vertical-align:-3px;margin-right:8px;accent-color:var(--ink)}.chk small{display:block;font-weight:500;color:var(--ink2);margin:2px 0 0 30px}
 
 /* ---------- fenêtre ---------- */
 #sheet{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:16px}#sheet.open{display:grid}
@@ -393,7 +396,7 @@ body[data-mode=pro] .p-main{overflow:visible}
 </head>
 <body data-mode="duo">
 <header class="top">
-  <div class="brand"><span class="logo">g<i>.</i></span><div><b>genius commerce</b><small>Prototype non officiel · données fictives · v2</small></div></div>
+  <div class="brand"><span class="logo">g<i>.</i></span><div><b>genius commerce</b><small>Prototype non officiel · données fictives · v2.1</small></div></div>
   <nav class="modes" id="modes">
     <button data-mode="duo"><span>Démo en direct</span></button>
     <button data-mode="client"><span>Client</span></button>
@@ -2835,6 +2838,9 @@ GC.makeMerchant = function (name, trade, city, reward) {
     news: ['Notre carte de fidélité est ouverte : ' + (reward || T.loyalty.reward).toLowerCase() + '.'] };
 };
 
+/* Coût d’un SMS pour le commerçant : hypothèse, à remplacer par le vrai tarif */
+GC.SMS_PRICE = 0.07;
+
 /* Formules : hypothèses de prix, à tester */
 GC.PLANS = [
   { id: 'connect', name: 'Connect', price: 0, desc: 'Page du commerce, carte de fidélité, QR codes, accords et preuves', note: 'Inclus avec la caisse' },
@@ -2878,7 +2884,8 @@ GC.makeCustomers = function (m) {
     const tp = ch === 'none' ? [] : topics.filter(() => r() < .42);
     out.push({
       id: m.id + '-' + i, name: GC.FIRST[Math.floor(r() * GC.FIRST.length)] + ' ' + GC.LAST[Math.floor(r() * GC.LAST.length)],
-      visits, last, basket: Math.round((6 + r() * 30) * 10) / 10, channel: ch, topics: tp, out: r() < .06
+      visits, last, basket: Math.round((6 + r() * 30) * 10) / 10, channel: ch, topics: tp, out: r() < .06,
+      wallet: ch !== 'none' && i % 5 < 3 /* hypothèse de démo : 3 clients sur 5 ont ajouté la carte Wallet */
     });
   }
   return out;
@@ -3106,12 +3113,13 @@ GC.SEED_REVIEWS = {
   const cache = {};
   GC.customers = mid => cache[mid] || (cache[mid] = GC.makeCustomers(GC.M(mid)));
   GC.audience = function (mid, topic) {
-    const r = { ok: 0, noTopic: 0, out: 0, noChannel: 0, byCh: { sms: 0, email: 0, app: 0, wallet: 0 }, me: false };
+    const r = { ok: 0, noTopic: 0, out: 0, noChannel: 0, byCh: { sms: 0, email: 0, app: 0, wallet: 0 }, me: false, moved: 0 };
+    const auto = GC.S.pro.auto !== false; /* repli automatique : notification gratuite d’abord, SMS seulement sinon */
     GC.customers(mid).forEach(c => {
       if (c.out) r.out++;
       else if (c.channel === 'none') r.noChannel++;
       else if (!c.topics.includes(topic)) r.noTopic++;
-      else { r.ok++; r.byCh[c.channel]++; }
+      else { const w = auto && c.wallet && c.channel === 'sms'; r.ok++; r.byCh[w ? 'wallet' : c.channel]++; if (w) r.moved++; }
     });
     const rel = GC.rel(mid);
     if (rel && rel.follow) {
@@ -3119,7 +3127,8 @@ GC.SEED_REVIEWS = {
       else if (!rel.topics.includes(topic)) r.noTopic++;
       else { r.ok++; r.byCh[rel.channel]++; r.me = true; }
     }
-    r.total = r.ok + r.noTopic + r.out + r.noChannel;
+    r.total = r.ok + r.noTopic + r.out + r.noChannel; r.auto = auto;
+    r.cost = Math.round(r.byCh.sms * GC.SMS_PRICE * 100) / 100; r.saved = Math.round((r.byCh.app + r.byCh.wallet) * GC.SMS_PRICE * 100) / 100;
     return r;
   };
 
@@ -3615,9 +3624,17 @@ GC.SEED_REVIEWS = {
   const myRes = mid => GC.S.me.res.filter(r => r.mid === mid);
   const inactive = mid => GC.customers(mid).filter(c => c.last > 45 && !c.out).length;
 
+  /* le fichier de démo ne compte que 48 clients : on donne l’ordre de grandeur sur le vrai fichier */
+  function scale(a) {
+    const n = cur().base.fid, k = n / GC.customers(cur().id).length;
+    return k > 1.5 ? '<br>≈ ' + eur(Math.round(a.saved * k)) + ' sur vos ' + num(n) + ' clients (estimation)' : '';
+  }
   function audLine(a) {
     return '<div class="aud"><div class="aud-ok"><b class="mono">' + a.ok + '</b><span>clients recevront le message<small>SMS ' + a.byCh.sms + ' · e-mail ' + a.byCh.email + ' · app ' + a.byCh.app + (a.byCh.wallet ? ' · Wallet ' + a.byCh.wallet : '') + '</small></span></div>' +
-      '<div class="aud-no"><b class="mono">' + (a.total - a.ok) + '</b><span>exclus automatiquement<small>' + a.noTopic + ' sans accord sur ce sujet · ' + a.noChannel + ' sans canal · ' + a.out + ' désinscrits</small></span></div></div>';
+      '<div class="aud-no"><b class="mono">' + (a.total - a.ok) + '</b><span>exclus automatiquement<small>' + a.noTopic + ' sans accord sur ce sujet · ' + a.noChannel + ' sans canal · ' + a.out + ' désinscrits</small></span></div>' +
+      '<div class="aud-cost"><b class="mono">' + eur(a.cost) + '</b><span>coût de cet envoi<small>' + a.byCh.sms + ' SMS à ' + eur(GC.SMS_PRICE) + ' (hypothèse) · notifications et e-mails : 0 €</small></span>' +
+      '<em>' + (a.saved ? eur(a.saved) + ' économisés<small>' + (a.byCh.app + a.byCh.wallet) + ' notification' + (a.byCh.app + a.byCh.wallet > 1 ? 's' : '') + ' au lieu de SMS' + scale(a) + '</small>' : 'Aucune économie<small>tout part en SMS ou e-mail</small>') + '</em></div>' +
+      '<label class="chk"><input type="checkbox" data-change="autoCh"' + (a.auto ? ' checked' : '') + '> Notification d’abord, SMS seulement sinon' + (a.auto && a.moved ? ' <small>' + a.moved + ' clients ont la carte Wallet : ils reçoivent la notification, pas le SMS</small>' : '') + '</label></div>';
   }
 
   /* ---------- vues ---------- */
@@ -3724,7 +3741,7 @@ GC.SEED_REVIEWS = {
       (seg === 'sleep' ? '<button class="btn sm" data-act="newCampaign" data-arg="winback">Relancer ce segment</button>' : '') +
       '<span class="grow"></span><button class="btn sm" data-act="cashierForm" data-sale="">+ Inscrire un client</button><button class="lnk" data-act="proView" data-view="trust">Qui accepte quoi ›</button></div>' +
       '<div class="card"><table class="tbl"><thead><tr><th>Client</th><th>Passages</th><th>Dernière visite</th><th>Canal</th><th>Accords</th></tr></thead><tbody>' + meRow +
-      rows.map(c => '<tr><td><b>' + esc(c.name) + '</b><small>panier moyen ' + eur(c.basket) + '</small></td><td class="mono">' + c.visits + '</td><td>' + (c.last ? 'il y a ' + c.last + ' j' : 'aujourd’hui') + '</td><td>' + (c.out ? '<span class="pill bad">désinscrit</span>' : GC.CHANNELS[c.channel].label) + '</td><td>' +
+      rows.map(c => '<tr><td><b>' + esc(c.name) + '</b><small>panier moyen ' + eur(c.basket) + '</small></td><td class="mono">' + c.visits + '</td><td>' + (c.last ? 'il y a ' + c.last + ' j' : 'aujourd’hui') + '</td><td>' + (c.out ? '<span class="pill bad">désinscrit</span>' : GC.CHANNELS[c.channel].label + (c.wallet && c.channel !== 'app' ? ' <span class="pill off">+ Wallet</span>' : '')) + '</td><td>' +
         (c.out || !c.topics.length ? '<span class="pill off">aucune publicité</span>' : c.topics.map(t => '<span class="pill">' + GC.TOPICS[t].short + '</span>').join('')) + '</td></tr>').join('') + '</tbody></table>' +
       '<p class="foot">Fichier fictif généré pour la démo. ' + all.length + ' clients, 14 affichés.</p></div>';
   }
@@ -3732,7 +3749,7 @@ GC.SEED_REVIEWS = {
   function vCampaigns() {
     const m = cur(), list = GC.S.campaigns.filter(c => c.mid === m.id);
     return '<div class="card"><div class="card-h"><h3>Messages envoyés</h3><button class="btn sm" data-act="newCampaign" data-arg="blank">+ Nouveau message</button></div>' +
-      (list.length ? list.map(c => '<div class="camp"><div><b>' + esc(c.title) + '</b><small>' + GC.hm(c.ts) + ' · sujet « ' + GC.TOPICS[c.topic].short + ' »</small></div><div class="camp-n"><span class="pill">' + c.ok + ' envoyés</span><span class="pill off">' + c.no + ' exclus</span></div></div>').join('')
+      (list.length ? list.map(c => '<div class="camp"><div><b>' + esc(c.title) + '</b><small>' + GC.hm(c.ts) + ' · sujet « ' + GC.TOPICS[c.topic].short + ' »</small></div><div class="camp-n"><span class="pill">' + c.ok + ' envoyés</span><span class="pill off">' + c.no + ' exclus</span>' + (c.cost != null ? '<span class="pill off mono">coût ' + eur(c.cost) + '</span>' + (c.saved ? '<span class="pill mono">' + eur(c.saved) + ' économisés</span>' : '') : '') + '</div></div>').join('')
         : '<p class="empty">Aucun envoi. Chaque message passe d’abord par le contrôle des accords.</p>') + '</div>' +
       '<div class="note">🛡️ Avant chaque envoi, Genius vérifie client par client : a-t-il dit oui à ce sujet, sur ce canal, et ne s’est-il pas désinscrit ? Sinon, il est exclu, sans intervention du commerçant.</div>';
   }
@@ -3810,8 +3827,8 @@ GC.SEED_REVIEWS = {
   function publish(o) {
     const m = GC.M(o.mid), topic = GC.KINDS[o.kind].topic, a = GC.audience(m.id, topic), rel = GC.rel(m.id);
     GC.S.offers.unshift(o);
-    GC.S.campaigns.unshift({ id: GC.uid('k'), ts: Date.now(), mid: m.id, title: o.title, topic, ok: a.ok, no: a.total - a.ok });
-    GC.emit(m.id, '📣', 'Offre publiée : ' + o.title, a.ok + ' clients prévenus · ' + (a.total - a.ok) + ' exclus par le contrôle des accords', 'ok');
+    GC.S.campaigns.unshift({ id: GC.uid('k'), ts: Date.now(), mid: m.id, title: o.title, topic, ok: a.ok, no: a.total - a.ok, cost: a.cost, saved: a.saved });
+    GC.emit(m.id, '📣', 'Offre publiée : ' + o.title, a.ok + ' clients prévenus · ' + (a.total - a.ok) + ' exclus · coût ' + eur(a.cost), 'ok');
     if (a.me) GC.deliver(m.id, { topic, title: o.title, body: eur(o.price) + (o.was ? ' au lieu de ' + eur(o.was) : '') + ' · ' + o.qty + ' disponibles jusqu’à ' + o.until + '. Réservez en un clic.', oid: o.id });
     else if (rel && (rel.since || rel.follow)) GC.emit(m.id, '🛡️', 'Envoi bloqué vers ' + GC.meName(), !rel.follow ? 'Ce client a retiré son accord' : rel.channel === 'none' ? 'Il n’a choisi aucun canal' : 'Il n’a pas accepté le sujet « ' + GC.TOPICS[topic].short + ' »', 'bad');
     GC.done('publish');
@@ -3832,13 +3849,18 @@ GC.SEED_REVIEWS = {
       '<h4>Qui le recevra ?</h4><div id="cpAud">' + audLine(GC.audience(m.id, topic)) + '</div>' +
       '<div class="row end"><button class="btn ghosty" data-act="closeSheet">Annuler</button><button class="btn" data-act="sendCampaign">Envoyer</button></div>');
   };
+  A.autoCh = function (d, el) {
+    P().auto = el.checked; GC.save();
+    const of = document.getElementById('ofAud'), box = of || document.getElementById('cpAud');
+    box.innerHTML = audLine(GC.audience(P().mid, of ? GC.KINDS[document.getElementById('ofKind').value].topic : document.getElementById('cpTopic').value));
+  };
   A.campTopic = (d, el) => { document.getElementById('cpAud').innerHTML = audLine(GC.audience(P().mid, el.value)); };
   A.sendCampaign = function () {
     const m = cur(), topic = document.getElementById('cpTopic').value, title = document.getElementById('cpTitle').value.trim(), body = document.getElementById('cpBody').value.trim();
     if (!title) return GC.toast('Donnez un titre au message');
     const a = GC.audience(m.id, topic), rel = GC.rel(m.id);
-    GC.S.campaigns.unshift({ id: GC.uid('k'), ts: Date.now(), mid: m.id, title, topic, ok: a.ok, no: a.total - a.ok });
-    GC.emit(m.id, '✉️', 'Message envoyé : ' + title, a.ok + ' destinataires · ' + (a.total - a.ok) + ' exclus', 'ok');
+    GC.S.campaigns.unshift({ id: GC.uid('k'), ts: Date.now(), mid: m.id, title, topic, ok: a.ok, no: a.total - a.ok, cost: a.cost, saved: a.saved });
+    GC.emit(m.id, '✉️', 'Message envoyé : ' + title, a.ok + ' destinataires · ' + (a.total - a.ok) + ' exclus · coût ' + eur(a.cost), 'ok');
     if (a.me) GC.deliver(m.id, { topic, title, body });
     else if (rel && (rel.since || rel.follow)) GC.emit(m.id, '🛡️', 'Envoi bloqué vers ' + GC.meName(), !rel.follow ? 'Ce client a retiré son accord' : 'Pas d’accord pour le sujet « ' + GC.TOPICS[topic].short + ' »', 'bad');
     GC.done('publish'); GC.sheet(''); P().view = 'publish'; GC.render();
@@ -4006,7 +4028,8 @@ GC.SEED_REVIEWS = {
     ['Le caissier inscrit', 'Un numéro dicté, un SMS, le client confirme.', 'pro', 'clients', 'cashier'],
     ['Trois écrans', 'Aujourd’hui, Mes clients, Publier. Le reste sous « Plus ».', 'pro', 'today', ''],
     ['Prêt en trois étapes', 'Le lien de la fiche Google suffit pour démarrer.', 'pro', 'today', 'setup'],
-    ['Prix public, sans engagement', 'Résiliation en un clic, accusé daté.', 'pro', 'plan', '']
+    ['Prix public, sans engagement', 'Résiliation en un clic, accusé daté.', 'pro', 'plan', ''],
+    ['Le coût de chaque envoi', 'Notification gratuite d’abord, SMS seulement sinon. L’économie s’affiche.', 'pro', 'publish', 'send']
   ];
   A.goNew = function (d) {
     const wide = innerWidth >= 980;
@@ -4017,6 +4040,7 @@ GC.SEED_REVIEWS = {
     if (d.go === 'sale' && !(GC.S.sales.find(x => x.mid === GC.S.pro.mid && !x.claimed))) A.cashSale();
     if (d.go === 'cashier') A.cashierForm({ sale: '' });
     if (d.go === 'setup') A.setupStart();
+    if (d.go === 'send') A.newCampaign({ arg: 'blank' });
   };
 
   function sim() {
@@ -4035,8 +4059,8 @@ GC.SEED_REVIEWS = {
       '<p>La caisse sait déjà ce qui se vend, à qui et quand. Genius en fait le point de départ de la relation client : un QR code, un geste, et le commerce garde le lien. Sans app obligatoire.</p>' +
       '<button class="btn big" data-act="goDemo">Voir la démo en direct →</button></div>' +
 
-      '<section class="c-new"><h2>Ce qui a <em>changé</em> <small class="mono">version 2 · 9 déc. 2026</small></h2><div class="c-news">' + NEWS.map((n, i) => '<button data-act="goNew" data-side="' + n[2] + '" data-view="' + n[3] + '" data-go="' + n[4] + '"><i class="mono">' + (i + 1) + '</i><b>' + n[0] + '</b><span>' + n[1] + '</span><em>Voir ›</em></button>').join('') + '</div>' +
-      '<p class="c-note">Les six priorités de l’étude concurrentielle, appliquées au prototype. Tout reste simulé : carte Wallet, SMS, caisse et lecture de la fiche Google.</p></section>' +
+      '<section class="c-new"><h2>Ce qui a <em>changé</em> <small class="mono">version 2.1 · 10 déc. 2026</small></h2><div class="c-news">' + NEWS.map((n, i) => '<button data-act="goNew" data-side="' + n[2] + '" data-view="' + n[3] + '" data-go="' + n[4] + '"><i class="mono">' + (i + 1) + '</i><b>' + n[0] + '</b><span>' + n[1] + '</span><em>Voir ›</em></button>').join('') + '</div>' +
+      '<p class="c-note">Les six priorités de l’étude concurrentielle, puis le coût des envois. Tout reste simulé : carte Wallet, SMS, caisse et lecture de la fiche Google. Le prix du SMS est une hypothèse.</p></section>' +
 
       '<div class="c-steps"><div><i>1</i><b>Le client scanne</b><p>Un QR en vitrine, en caisse ou sur le ticket. Une page web s’ouvre. Rien à installer, rien à remplir.</p></div>' +
       '<div><i>2</i><b>Un geste, la carte existe</b><p>« Ajouter à mon Wallet ». Ensuite seulement, il choisit d’être prévenu, ou pas. Aucune coordonnée demandée.</p></div>' +
