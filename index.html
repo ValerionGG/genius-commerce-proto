@@ -2,8 +2,9 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Genius Commerce · prototype</title>
+<meta name="claude:search" content="Prototype interactif Genius Commerce, version 2 : une démo à deux écrans où un client scanne un QR code, prend sa carte de fidélité en un geste, et où le commerçant voit tout en direct. On y teste la caisse, l’inscription au ticket, les offres anti-gaspi, les accords et l’abonnement. Fond papier clair, téléphone à gauche, tableau de bord à droite. Données fictives.">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -325,9 +326,48 @@ body[data-mode=pro] .p-main{overflow:visible}
 .c-tiers small{font-weight:800;text-transform:uppercase;letter-spacing:.07em}.c-tiers b{display:block;font-size:32px;color:var(--gold)}.c-tiers span{font-size:13.5px;color:var(--ink2)}
 .c-risks{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.c-risks i{background:var(--ink)}
 
+/* ---------- version 2 : carte en un geste, caisse, abonnement, mise en route ---------- */
+.btn.wallet{background:var(--ink);font-size:16px;min-height:52px}.btn.wallet:hover{background:#000}
+.btn.claim{margin-top:8px;background:var(--mint)}.btn.claim:hover{background:#087350}
+.join .gain{display:block;background:var(--mint-s);color:#065F43;font-weight:700;font-size:13.5px;padding:8px 10px;border-radius:10px;margin-bottom:10px}
+.join .rew{display:block;font-size:13px;font-weight:600;margin-bottom:12px}
+.pass{display:flex;align-items:center;gap:12px;background:var(--c);color:#fff;border-radius:16px;padding:14px;margin:4px 0 2px;background-image:radial-gradient(circle at 100% 0,rgba(255,255,255,.22),transparent 55%)}
+.pass>span{font-size:26px}.pass div{flex:1;min-width:0}.pass b{display:block}.pass small{color:#fff;opacity:.85}.pass em{font-style:normal;font-size:20px}
+.lnk.center{display:block;margin:10px auto 0;text-align:center}
+.msg-f .btn.sm{flex:none}
+.grow{flex:1}
+.p-side nav .more{color:#8F8AA6}.p-side nav .more.open{color:#fff}
+.p-new{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:11px;color:#B9B4CC;font-weight:600;font-size:13px;min-height:40px;box-shadow:inset 0 0 0 1.5px var(--night2);line-height:1.2}
+.p-new:hover{background:var(--night2);color:#fff}.p-new i{font-style:normal;width:20px;text-align:center}
+.till-in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.till-screen{background:var(--night);color:#fff;border-radius:16px;padding:14px;text-align:center;width:176px}
+.till-screen small{color:#B9B4CC;font-weight:600}.till-screen b{display:block;font-size:26px;margin-bottom:8px}.till-screen .qr{margin:0 auto 8px}
+.till-screen span{display:block;font-size:12px;font-weight:600;line-height:1.3}
+.till-side{display:grid;gap:8px;justify-items:start;min-width:0}.till-side .btn{white-space:normal;text-align:center}.till-side p{font-size:13px;color:var(--ink2)}
+.till .lead{font-size:14px;margin-bottom:12px}.till .okk{margin-bottom:8px}
+.pub{margin-bottom:14px}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.plan{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:4px;align-content:start;justify-items:start}
+.plan.on{border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.plan small{font-weight:800;text-transform:uppercase;letter-spacing:.07em}.plan b{font-size:28px;color:var(--gold)}
+.plan em{font-style:normal;font-size:12px;color:var(--ink3);font-weight:600}.plan span{font-size:13px;color:var(--ink2);margin-bottom:8px}
+.receipt{border:2px solid var(--ink)}.receipt p{margin-bottom:8px;font-size:14px}
+.su-steps{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 16px}
+.su-steps li{flex:1;display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--ink3);padding:8px;border-radius:10px;background:#EEE8DC}
+.su-steps li i{font:700 11px var(--f-m);font-style:normal;width:20px;height:20px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+.su-steps li.now{background:var(--ink);color:#fff}.su-steps li.now i{color:var(--ink)}.su-steps li.done{background:var(--mint-s);color:#065F43}
+.su-done{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.su-done .qr-box{background:#fff;padding:8px;border-radius:14px}.su-done ul{flex:1;min-width:200px}
+.fld small{font-weight:500;color:var(--ink3)}
+.c-new h2 small{font-size:12px;color:var(--ink3);font-weight:500;letter-spacing:0;margin-left:8px;white-space:nowrap}
+.c-news{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.c-news button{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:4px;align-content:start;transition:transform .1s,box-shadow .1s}
+.c-news button:hover{border-color:var(--ink);box-shadow:4px 4px 0 var(--ink);transform:translate(-2px,-2px)}
+.c-news i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;margin-bottom:4px}
+.c-news b{font:800 17px var(--f-d);letter-spacing:-.01em}.c-news span{font-size:13.5px;color:var(--ink2)}.c-news em{font-style:normal;font-weight:700;color:var(--accent-d);font-size:13px;margin-top:4px}
+
 /* ---------- petits écrans ---------- */
 @media (max-width:1280px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}body[data-mode=duo] .cols{grid-template-columns:1fr}.pro{grid-template-columns:64px minmax(0,1fr)}
-  body[data-mode=duo] .p-side nav span,body[data-mode=duo] .p-foot,body[data-mode=duo] .p-shop select{display:none}body[data-mode=duo] .p-side nav button{justify-content:center;position:relative}
+  body[data-mode=duo] .p-side nav span,body[data-mode=duo] .p-new span,body[data-mode=duo] .p-foot,body[data-mode=duo] .p-shop select{display:none}body[data-mode=duo] .p-new{justify-content:center}body[data-mode=duo] .till-in{grid-template-columns:1fr}body[data-mode=duo] .till-screen{width:100%}body[data-mode=duo] .p-side nav button{justify-content:center;position:relative}
   body[data-mode=duo] .p-side nav .badge{position:absolute;top:2px;right:2px}body[data-mode=duo] .p-shop{justify-content:center;position:relative}
   body[data-mode=duo] .p-shop select{display:block;position:absolute;inset:0;opacity:0;width:100%}
   body[data-mode=pro] .pro{grid-template-columns:208px minmax(0,1fr)}}
@@ -346,13 +386,14 @@ body[data-mode=pro] .p-main{overflow:visible}
   .c-steps,.c-mods,.c-road{grid-template-columns:1fr 1fr}.c-trades{grid-template-columns:1fr 1fr}.c-risks,.c-tiers{grid-template-columns:1fr}
   .brief{flex-wrap:wrap}.brief .btn{margin-left:52px}.rule{flex-direction:column;align-items:stretch}.rule-a{flex-direction:row;justify-content:space-between;align-items:center}
   .bk{flex-wrap:wrap}.f-grid{grid-template-columns:1fr 1fr}
+  .p-new{flex:none;white-space:nowrap}.plans,.c-news{grid-template-columns:1fr}.till-in{grid-template-columns:1fr}.till-screen{width:100%}.su-steps li{font-size:11px;padding:6px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body data-mode="duo">
 <header class="top">
-  <div class="brand"><span class="logo">g<i>.</i></span><div><b>genius commerce</b><small>Prototype non officiel · données fictives</small></div></div>
+  <div class="brand"><span class="logo">g<i>.</i></span><div><b>genius commerce</b><small>Prototype non officiel · données fictives · v2</small></div></div>
   <nav class="modes" id="modes">
     <button data-mode="duo"><span>Démo en direct</span></button>
     <button data-mode="client"><span>Client</span></button>
@@ -2698,6 +2739,7 @@ GC.KINDS = {
 };
 
 GC.CHANNELS = {
+  wallet: { label: 'Carte Wallet', ico: '🎫' },
   email: { label: 'E-mail', ico: '✉️', ph: 'vous@exemple.fr', type: 'email' },
   sms:   { label: 'SMS',    ico: '💬', ph: '06 12 34 56 78', type: 'tel' },
   app:   { label: 'Notification Genius Life', ico: '🔔' },
@@ -2750,6 +2792,54 @@ GC.MERCHANTS = [
     surplus: { n: 3, what: 'créneaux atelier libres demain', kind: 'slot', title: 'Vidange demain 9 h', price: 79, was: 99, qty: 3 },
     week: [80, 85, 77, 90, 100, 30, 0], base: { ca: 2890, fid: 520 },
     news: ['Pensez aux pneus hiver avant de monter en station.'] }
+];
+
+GC.BASE = GC.MERCHANTS;
+
+/* Mise en route : réglages par métier, appliqués quand un commerçant crée son espace */
+GC.TRADES = {
+  boulangerie: { label: 'Boulangerie · pâtisserie', cat: 'Alimentaire', ico: '🥖', color: '#C2410C', soft: '#FFE9DC', kw: ['boulang', 'pain', 'patiss', 'fournil'],
+    loyalty: { mode: 'stamps', goal: 10, reward: 'Une viennoiserie offerte' }, topics: ['antigaspi', 'promo', 'news'],
+    surplus: { n: 18, what: 'produits frais', kind: 'antigaspi', title: 'Panier de fin de journée', price: 4.9, was: 14, qty: 6 } },
+  cafe: { label: 'Café · restaurant', cat: 'Restauration', ico: '☕', color: '#7C4A2D', soft: '#F3E4D7', kw: ['cafe', 'resto', 'restaurant', 'bistro', 'brasserie', 'pizz', 'snack', 'bar '],
+    loyalty: { mode: 'stamps', goal: 8, reward: 'Un café offert' }, topics: ['promo', 'news', 'dispo'],
+    surplus: { n: 12, what: 'tables libres l’après-midi', kind: 'flash', title: 'Formule de l’après-midi', price: 6, was: 9, qty: 12 } },
+  coiffure: { label: 'Coiffure · beauté', cat: 'Beauté', ico: '✂️', color: '#6D4AA3', soft: '#ECE4F8', kw: ['coiff', 'barb', 'beaute', 'institut', 'ongle', 'salon'],
+    loyalty: { mode: 'points', goal: 500, reward: 'Un soin offert' }, topics: ['promo', 'news', 'dispo'],
+    surplus: { n: 2, what: 'créneaux libres aujourd’hui', kind: 'slot', title: 'Créneau libre à 16 h 30', price: 32, was: 40, qty: 2 } },
+  mode: { label: 'Mode · boutique', cat: 'Mode', ico: '👟', color: '#1E3A8A', soft: '#E1E8FA', kw: ['mode', 'store', 'boutique', 'vetement', 'chauss', 'sneaker', 'concept'],
+    loyalty: { mode: 'points', goal: 1000, reward: '15 € sur votre prochain achat' }, topics: ['promo', 'news', 'vip'],
+    surplus: { n: 24, what: 'articles sans vente depuis 90 jours', kind: 'vip', title: 'Vente privée fin de série', price: 39, was: 69, qty: 24 } },
+  fleurs: { label: 'Fleuriste', cat: 'Maison', ico: '💐', color: '#BE185D', soft: '#FCE1EC', kw: ['fleur', 'flor'],
+    loyalty: { mode: 'stamps', goal: 6, reward: 'Un bouquet du jour offert' }, topics: ['antigaspi', 'promo', 'news'],
+    surplus: { n: 7, what: 'bouquets à vendre avant la fermeture', kind: 'antigaspi', title: 'Bouquet surprise du soir', price: 9, was: 20, qty: 7 } },
+  garage: { label: 'Garage · services', cat: 'Services', ico: '🔧', color: '#334155', soft: '#E3E8EE', kw: ['garage', 'auto', 'pneu', 'carross', 'atelier'],
+    loyalty: { mode: 'points', goal: 800, reward: 'Un contrôle offert' }, topics: ['promo', 'news', 'dispo'],
+    surplus: { n: 3, what: 'créneaux atelier libres demain', kind: 'slot', title: 'Créneau atelier demain 9 h', price: 69, was: 89, qty: 3 } },
+  epicerie: { label: 'Épicerie · autre commerce', cat: 'Alimentaire', ico: '🛒', color: '#0F766E', soft: '#DDF3EF', kw: ['epicer', 'primeur', 'fromag', 'bouch', 'cave', 'super', 'marche', 'bio'],
+    loyalty: { mode: 'stamps', goal: 10, reward: '5 € offerts' }, topics: ['antigaspi', 'promo', 'news'],
+    surplus: { n: 15, what: 'produits à date courte', kind: 'antigaspi', title: 'Panier dates courtes', price: 5, was: 13, qty: 5 } }
+};
+GC.plain = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+GC.guessTrade = function (name) {
+  const n = GC.plain(name) + ' ';
+  return Object.keys(GC.TRADES).find(k => GC.TRADES[k].kw.some(w => n.includes(w))) || 'epicerie';
+};
+GC.makeMerchant = function (name, trade, city, reward) {
+  const T = GC.TRADES[trade], r = GC.rng(name + trade);
+  let id = 'x'; for (let i = 0; i < 7; i++) id += 'abcdefghijkmnpqrstuvwxyz'[Math.floor(Math.random() * 24)];
+  return { id, name, type: T.label.split(' · ')[0], cat: T.cat, ico: T.ico, color: T.color, soft: T.soft, isNew: true, trade,
+    tagline: 'Bienvenue chez ' + name, city: city || 'Adresse à compléter', topics: T.topics,
+    loyalty: { mode: T.loyalty.mode, goal: T.loyalty.goal, reward: reward || T.loyalty.reward }, surplus: JSON.parse(JSON.stringify(T.surplus)),
+    week: [0, 0, 0, 0, 0, 0, 0].map((_, i) => i === 5 ? 100 : 40 + Math.floor(r() * 50)), base: { ca: 0, fid: 0 },
+    news: ['Notre carte de fidélité est ouverte : ' + (reward || T.loyalty.reward).toLowerCase() + '.'] };
+};
+
+/* Formules : hypothèses de prix, à tester */
+GC.PLANS = [
+  { id: 'connect', name: 'Connect', price: 0, desc: 'Page du commerce, carte de fidélité, QR codes, accords et preuves', note: 'Inclus avec la caisse' },
+  { id: 'growth', name: 'Growth', price: 49, desc: 'Connect + messages, offres, invendus, créneaux, avis' },
+  { id: 'intelligence', name: 'Intelligence', price: 89, desc: 'Growth + briefing quotidien, analyses, scénarios automatiques' }
 ];
 
 /* Offres déjà en ligne au démarrage */
@@ -2819,7 +2909,7 @@ GC.SEED_REVIEWS = {
   const room = fromUrl.length >= 12 ? ls('gc-room', fromUrl) : (ls('gc-room') || ls('gc-room', rnd(16)));
   const dev = ls('gc-dev') || ls('gc-dev', rnd(8));
   const topic = 'salon-' + room;
-  let snap = new Map(), es = null, open = false, applying = false;
+  let snap = new Map(), es = null, open = false, applying = false, everOpen = false, fails = 0, off = false;
 
   const ser = v => JSON.stringify(v, (k, x) => k === 'fresh' ? undefined : x);
   const ascii = s => s.replace(/[\u0080-￿]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
@@ -2831,10 +2921,10 @@ GC.SEED_REVIEWS = {
     const arr = (c, list) => (list || []).forEach(x => m.set(c + '|' + keyOf(x), ser(x)));
     const map = (c, o) => Object.keys(o || {}).forEach(k => m.set(c + '|' + k, ser(o[k])));
     arr('offers', S.offers); arr('res', S.me.res); arr('tickets', S.me.tickets); arr('msgs', S.me.msgs);
-    arr('consents', S.consents); arr('campaigns', S.campaigns);
+    arr('consents', S.consents); arr('campaigns', S.campaigns); arr('sales', S.sales); arr('extra', S.extra);
     GC.MERCHANTS.forEach(x => { arr('ev:' + x.id, S.events[x.id]); arr('rev:' + x.id, S.reviews[x.id]); });
-    map('rel', S.me.rel); map('scans', S.scans); map('done', S.done);
-    if (S.me.name || S.me.email || S.me.phone) m.set('alias|_', ser(GC.meName()));
+    map('rel', S.me.rel); map('scans', S.scans); map('done', S.done); map('sub', S.sub);
+    if (S.me.name || S.me.email || S.me.phone || S.me.card) m.set('alias|_', ser(GC.meName()));
     return m;
   }
 
@@ -2842,15 +2932,16 @@ GC.SEED_REVIEWS = {
     const S = GC.S;
     if (c.startsWith('ev:')) return S.events[c.slice(3)] || (S.events[c.slice(3)] = []);
     if (c.startsWith('rev:')) return S.reviews[c.slice(4)] || (S.reviews[c.slice(4)] = []);
-    return { offers: S.offers, res: S.me.res, tickets: S.me.tickets, msgs: S.me.msgs, consents: S.consents, campaigns: S.campaigns }[c];
+    return { offers: S.offers, res: S.me.res, tickets: S.me.tickets, msgs: S.me.msgs, consents: S.consents, campaigns: S.campaigns, sales: S.sales, extra: S.extra }[c];
   }
-  const mapFor = c => ({ rel: GC.S.me.rel, scans: GC.S.scans, done: GC.S.done }[c]);
+  const mapFor = c => ({ rel: GC.S.me.rel, scans: GC.S.scans, done: GC.S.done, sub: GC.S.sub }[c]);
 
   function apply(ops) {
     const S = GC.S, mode = document.body.dataset.mode;
     ops.forEach(op => {
       if (op.reset) { const keep = S.mode; GC.S = GC.fresh(); GC.S.mode = keep; return; }
       if (op.c === 'alias') { GC.S.me.alias = op.v; return; }
+      if (op.c === 'extra' && !GC.S.extra.some(x => x.id === op.k)) { GC.S.extra.push(op.v); GC.mergeExtra(); return; }
       const mp = mapFor(op.c);
       if (mp) { mp[op.k] = op.v; return; }
       const list = listFor(op.c); if (!list) return;
@@ -2876,7 +2967,7 @@ GC.SEED_REVIEWS = {
   }
 
   function push() {
-    if (applying) return;
+    if (applying || off) return;
     const cur = take(), ops = [];
     cur.forEach((v, key) => { if (snap.get(key) !== v) { const i = key.indexOf('|'); ops.push({ c: key.slice(0, i), k: key.slice(i + 1), v: JSON.parse(v) }); } });
     snap.forEach((v, key) => { if (!cur.has(key) && key.startsWith('offers|')) ops.push({ c: 'offers', k: key.slice(7), del: 1 }); });
@@ -2893,8 +2984,13 @@ GC.SEED_REVIEWS = {
   function connect() {
     const last = ls('gc-last-' + room);
     es = new EventSource(RELAY + topic + '/sse?since=' + (last || '2h'));
-    es.onopen = () => { open = true; status(); };
-    es.onerror = () => { open = false; status(); es.close(); setTimeout(connect, 2500); };
+    es.onopen = () => { open = everOpen = true; fails = 0; status(); };
+    es.onerror = () => {
+      open = false; es.close();
+      /* hébergement qui bloque le relais (page d’aperçu) : on coupe la synchro sans bruit */
+      if (!everOpen && ++fails >= 3) { off = true; const el = document.getElementById('sync'); if (el) el.hidden = true; return; }
+      status(); setTimeout(connect, 2500);
+    };
     es.onmessage = e => {
       let o, m; try { o = JSON.parse(e.data); if (o.event !== 'message') return; ls('gc-last-' + room, o.id); m = JSON.parse(o.message); } catch (x) { return; }
       if (!m || m.d === dev || !Array.isArray(m.ops)) return;
@@ -2942,7 +3038,8 @@ GC.SEED_REVIEWS = {
     return {
       v: 2, mode: 'duo',
       me: { app: false, name: '', email: '', phone: '', rel: {}, res: [], tickets: [], msgs: [], view: { name: 'scan' }, tab: 'home', sheet: null },
-      pro: { mid: 'miette', view: 'today', seg: 'all' },
+      pro: { mid: 'miette', view: 'today', seg: 'all', more: false },
+      extra: [], sales: [], sub: {},
       offers: JSON.parse(JSON.stringify(GC.SEED_OFFERS)),
       events: ev, consents: [], campaigns: [],
       reviews: JSON.parse(JSON.stringify(GC.SEED_REVIEWS)),
@@ -2951,8 +3048,23 @@ GC.SEED_REVIEWS = {
     };
   }
   GC.fresh = fresh;
+  /* état enregistré par une version précédente : on complète sans rien perdre */
+  GC.fill = function (s) {
+    s.extra = s.extra || []; s.sales = s.sales || []; s.sub = s.sub || {};
+    if ({ offers: 1, bookings: 1, campaigns: 1 }[s.pro.view]) s.pro.view = s.pro.view === 'bookings' ? 'today' : 'publish';
+    return s;
+  };
+  /* commerces créés par la mise en route + garde-fous */
+  GC.mergeExtra = function () {
+    const S = GC.S; GC.fill(S);
+    GC.MERCHANTS = GC.BASE.concat(S.extra);
+    S.extra.forEach(m => { S.events[m.id] = S.events[m.id] || []; S.reviews[m.id] = S.reviews[m.id] || []; });
+    if (!GC.M(S.pro.mid)) { S.pro.mid = 'miette'; S.pro.view = 'today'; }
+    if (S.me.view.mid && !GC.M(S.me.view.mid)) S.me.view = { name: S.me.app ? 'tab' : 'scan' };
+    if (S.me.sheet && S.me.sheet.mid && !GC.M(S.me.sheet.mid)) S.me.sheet = null;
+  };
   GC.load = function () {
-    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 2) return s; } catch (e) { }
+    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 2) return GC.fill(s); } catch (e) { }
     return fresh();
   };
   GC.save = function () { try { localStorage.setItem(KEY, JSON.stringify(GC.S)); } catch (e) { } };
@@ -2970,9 +3082,9 @@ GC.SEED_REVIEWS = {
     if (me.email) return me.email.replace(/^(.).*(@.*)$/, '$1•••$2');
     if (me.phone && me.phone.includes('•')) return me.phone;
     if (me.phone) return me.phone.replace(/\s/g, '').replace(/^(\d{2})\d+(\d{2})$/, '$1 •• •• •• $2');
-    return me.alias || 'Visiteur anonyme';
+    return me.alias || me.card || 'Visiteur anonyme';
   };
-  GC.contactFor = ch => ch === 'email' ? GC.S.me.email : ch === 'sms' ? GC.S.me.phone : ch === 'app' ? 'Genius Life' : '';
+  GC.contactFor = ch => ch === 'email' ? GC.S.me.email : ch === 'sms' ? GC.S.me.phone : '';
 
   /* ---------- événements côté commerçant ---------- */
   GC.emit = function (mid, ico, title, sub, tone) {
@@ -2994,7 +3106,7 @@ GC.SEED_REVIEWS = {
   const cache = {};
   GC.customers = mid => cache[mid] || (cache[mid] = GC.makeCustomers(GC.M(mid)));
   GC.audience = function (mid, topic) {
-    const r = { ok: 0, noTopic: 0, out: 0, noChannel: 0, byCh: { sms: 0, email: 0, app: 0 }, me: false };
+    const r = { ok: 0, noTopic: 0, out: 0, noChannel: 0, byCh: { sms: 0, email: 0, app: 0, wallet: 0 }, me: false };
     GC.customers(mid).forEach(c => {
       if (c.out) r.out++;
       else if (c.channel === 'none') r.noChannel++;
@@ -3054,7 +3166,7 @@ GC.SEED_REVIEWS = {
   /* ---------- parcours guidé ---------- */
   const STEPS = [
     ['scan', 'Client : scanner le QR de Maison Miette'],
-    ['join', 'Client : rester en contact en 2 clics'],
+    ['join', 'Client : prendre sa carte en 1 clic'],
     ['publish', 'Commerçant : publier une offre'],
     ['reserve', 'Client : réserver l’offre reçue'],
     ['pickup', 'Commerçant : valider le retrait'],
@@ -3071,6 +3183,8 @@ GC.SEED_REVIEWS = {
   GC.render = function () {
     const keep = {};
     document.querySelectorAll('[data-scroll]').forEach(el => keep[el.dataset.scroll] = el.scrollTop);
+    GC.mergeExtra();
+    if (GC.pendingScan && GC.M(GC.pendingScan.mid)) { const p = GC.pendingScan; GC.pendingScan = null; return GC.act.scan(p); }
     document.body.dataset.mode = GC.S.mode;
     document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === GC.S.mode));
     GC.renderLife(); GC.renderPro(); renderGuide();
@@ -3086,8 +3200,13 @@ GC.SEED_REVIEWS = {
     GC.sync && GC.sync.start();
     if (innerWidth < 980 && GC.S.mode === 'duo') GC.S.mode = 'client';
     /* lien d’un vrai QR : #/commerce/type */
-    const m = location.hash.match(/^#\/([a-z]+)\/([a-z]+)/);
-    if (m && GC.M(m[1])) { GC.S.mode = innerWidth < 980 ? 'client' : GC.S.mode; setTimeout(() => GC.act.scan({ mid: m[1], type: m[2] }), 50); }
+    GC.mergeExtra();
+    const m = location.hash.match(/^#\/([a-z0-9]+)\/([a-z]+)(?:\/([a-z0-9]+))?/);
+    if (m) {
+      const p = { mid: m[1], type: m[2], sale: m[3] || '' };
+      GC.S.mode = innerWidth < 980 ? 'client' : GC.S.mode;
+      if (GC.M(p.mid)) setTimeout(() => GC.act.scan(p), 50); else GC.pendingScan = p; /* commerce pas encore reçu par la synchro */
+    }
 
     document.addEventListener('click', e => {
       const b = e.target.closest('[data-act]'); if (!b) return;
@@ -3099,7 +3218,7 @@ GC.SEED_REVIEWS = {
     document.addEventListener('keydown', e => { if (e.key === 'Escape') { GC.sheet(''); if (GC.S.me.sheet) { GC.S.me.sheet = null; GC.render(); } } });
     document.getElementById('modes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { GC.S.mode = b.dataset.mode; GC.render(); scrollTo(0, 0); } });
     document.getElementById('reset').addEventListener('click', GC.reset);
-    addEventListener('storage', e => { if (e.key === KEY && e.newValue) { const mode = GC.S.mode; GC.S = JSON.parse(e.newValue); GC.S.mode = mode; GC.sync && GC.sync.rebase(); GC.render(); } });
+    addEventListener('storage', e => { if (e.key === KEY && e.newValue) { const mode = GC.S.mode; GC.S = GC.fill(JSON.parse(e.newValue)); GC.S.mode = mode; GC.sync && GC.sync.rebase(); GC.render(); } });
     GC.render();
   };
 })();
@@ -3112,6 +3231,7 @@ GC.SEED_REVIEWS = {
   const me = () => GC.S.me;
 
   GC.topicsFor = function (m) {
+    if (m.topics) return m.topics;
     const t = ['promo', 'news'];
     if (['miette', 'cafe', 'fleurs'].includes(m.id)) t.unshift('antigaspi');
     if (['coiffure', 'garage', 'cafe'].includes(m.id)) t.push('dispo');
@@ -3121,6 +3241,17 @@ GC.SEED_REVIEWS = {
   const offersOf = mid => GC.S.offers.filter(o => o.mid === mid && o.qty > 0);
   const unread = () => me().msgs.filter(m => !m.read).length;
   const followed = () => GC.MERCHANTS.filter(m => GC.rel(m.id) && GC.rel(m.id).follow);
+  const gainTxt = (m, total) => m.loyalty.mode === 'stamps' ? '+1 passage' : '+' + Math.round(total * 10) + ' points';
+  const openSale = (id, mid) => id && GC.S.sales.find(x => x.id === id && x.mid === mid && !x.claimed);
+  const chLabel = c => c === 'app' ? 'Notification' : c === 'none' ? 'Aucun message' : GC.CHANNELS[c].label;
+  /* rattache un ticket de caisse à la carte : seul un ticket unique prouve l’achat */
+  function claim(id) {
+    const s = GC.S.sales.find(x => x.id === id); if (!s || s.claimed) return '';
+    const m = GC.M(s.mid), rel = GC.ensureRel(m.id), g = gainTxt(m, s.total); s.claimed = true; s.who = GC.meName();
+    me().tickets.unshift({ id: GC.uid('t'), mid: m.id, title: s.title, total: s.total, ts: s.ts, no: s.no });
+    if (m.loyalty.mode === 'stamps') rel.stamps++; else rel.points += Math.round(s.total * 10);
+    return g;
+  }
 
   /* ---------- briques ---------- */
   function avatar(m, big) { return '<span class="av' + (big ? ' big' : '') + '" style="background:' + m.soft + ';color:' + m.color + '">' + m.ico + '</span>'; }
@@ -3170,20 +3301,23 @@ GC.SEED_REVIEWS = {
   /* ---------- écran : mini-site du commerce ---------- */
   function vShop(v) {
     const m = GC.M(v.mid), rel = GC.rel(m.id), fol = rel && rel.follow, offs = offersOf(m.id);
-    const myRes = me().res.filter(r => r.mid === m.id);
+    const myRes = me().res.filter(r => r.mid === m.id), sale = openSale(v.sale, m.id);
     const src = { save: 'Vous venez du QR « Anti-gaspi »', loyalty: 'Vous venez du QR « Caisse »', booking: 'Vous venez du QR « Réservation »', ticket: 'Vous venez du QR de votre ticket' }[v.src];
     let h = '<div class="shop-hero" style="--c:' + m.color + ';--s:' + m.soft + '">' +
       (me().app ? '<button class="back" data-act="lifeBack" aria-label="Retour">‹</button>' : '') +
       avatar(m, true) + '<h2>' + esc(m.name) + '</h2><p>' + esc(m.tagline) + '</p><small>' + esc(m.type) + ' · ' + esc(m.city) + '</small></div><div class="pad">';
 
     if (!fol) {
-      h += '<div class="join"><b>Restez en contact avec ' + esc(m.name) + '</b>' +
-        '<p>' + (src ? src + '. ' : '') + 'Deux clics. Vous choisissez quoi recevoir, ou rien du tout.</p>' +
-        '<button class="btn block" data-act="openJoin" data-mid="' + m.id + '" data-src="' + (v.src || '') + '">Suivre ce commerce</button>' +
-        '<small>Vous pouvez aussi tout consulter ici sans vous inscrire.</small></div>';
+      h += '<div class="join">' + (sale ? '<span class="gain">🧾 Votre achat de ' + eur(sale.total) + ' : ' + gainTxt(m, sale.total) + ' vous attend</span>' : '') +
+        '<b>Votre carte de fidélité</b>' +
+        '<p>' + (src && !sale ? src + '. ' : '') + 'Un seul geste. Rien à remplir, aucune publicité sans votre accord.</p>' +
+        '<span class="rew">🎁 ' + esc(m.loyalty.reward) + ' ' + (m.loyalty.mode === 'stamps' ? 'au bout de ' + m.loyalty.goal + ' passages' : 'à ' + m.loyalty.goal + ' points') + '</span>' +
+        '<button class="btn block wallet" data-act="quickJoin" data-mid="' + m.id + '" data-sale="' + (sale ? sale.id : '') + '" data-src="' + (v.src || '') + '">＋ Ajouter à mon Wallet</button>' +
+        '<small>Vous pouvez aussi tout consulter ici sans carte.</small></div>';
     } else {
       const ch = GC.CHANNELS[rel.channel];
       h += loyalty(m, rel) +
+        (sale ? '<button class="btn block claim" data-act="claimSale" data-sale="' + sale.id + '">🧾 Rattacher mon achat de ' + eur(sale.total) + ' (' + gainTxt(m, sale.total) + ')</button>' : '') +
         '<button class="pref-row" data-act="openPrefs" data-mid="' + m.id + '"><span>' + ch.ico + ' ' + (rel.channel === 'none' ? 'Aucun message, vous consultez vous-même' :
           ch.label + ' · ' + (rel.topics.length ? rel.topics.map(t => GC.TOPICS[t].short).join(', ') : 'aucune publicité')) + '</span><em>Modifier</em></button>';
     }
@@ -3203,11 +3337,14 @@ GC.SEED_REVIEWS = {
       '<p class="hint">Ce que le client reçoit vraiment : SMS, e-mail ou notification. Simulés ici.</p>' +
       (list.length ? list.map(x => {
         const m = GC.M(x.mid), ch = GC.CHANNELS[x.channel];
-        return '<div class="msg ' + x.channel + '"><div class="msg-h"><span class="ch">' + ch.ico + ' ' + (x.channel === 'app' ? 'Notification' : ch.label) + '</span><small>' + GC.hm(x.ts) + (x.channel !== 'app' && GC.contactFor(x.channel) ? ' · ' + esc(GC.contactFor(x.channel)) : '') + '</small></div>' +
+        const rel = GC.rel(x.mid), pend = x.confirm && rel && rel.pending && !rel.follow;
+        return '<div class="msg ' + x.channel + '"><div class="msg-h"><span class="ch">' + ch.ico + ' ' + (x.channel === 'app' ? 'Notification' : ch.label) + '</span><small>' + GC.hm(x.ts) + (GC.contactFor(x.channel) ? ' · ' + esc(GC.contactFor(x.channel)) : '') + '</small></div>' +
           '<b>' + esc(m.name) + ' : ' + esc(x.title) + '</b><p>' + esc(x.body) + '</p>' +
-          '<div class="msg-f"><button class="lnk" data-act="openShop" data-mid="' + m.id + '">Ouvrir ' + esc(m.name) + ' ›</button>' +
-          (x.transac ? '<em>Message de service</em>' : '<button class="lnk mute" data-act="openPrefs" data-mid="' + m.id + '">Ne plus recevoir</button>') + '</div></div>';
-      }).join('') : '<p class="empty">Rien pour l’instant. Suivez un commerce et choisissez un canal : le prochain message arrivera ici.</p>') + '</div>';
+          (pend ? '<div class="msg-f"><button class="btn sm" data-act="confirmCard" data-mid="' + m.id + '">Confirmer ma carte</button><button class="lnk mute" data-act="refuseCard" data-mid="' + m.id + '">Ce n’est pas moi</button></div>' :
+            x.confirm ? '<div class="msg-f"><em>' + (rel && rel.follow ? '✓ Carte confirmée' : 'Demande close · numéro effacé') + '</em></div>' : '') +
+          (x.confirm ? '</div>' : '<div class="msg-f"><button class="lnk" data-act="openShop" data-mid="' + m.id + '">Ouvrir ' + esc(m.name) + ' ›</button>' +
+          (x.transac ? '<em>Message de service</em>' : '<button class="lnk mute" data-act="openPrefs" data-mid="' + m.id + '">Ne plus recevoir</button>') + '</div></div>');
+      }).join('') : '<p class="empty">Rien pour l’instant. Prenez la carte d’un commerce : ses messages arriveront ici.</p>') + '</div>';
   }
 
   /* ---------- app : accueil, découvrir, cartes, profil ---------- */
@@ -3261,18 +3398,27 @@ GC.SEED_REVIEWS = {
     const m = s.mid && GC.M(s.mid);
     let h = '';
     if (s.type === 'join' || s.type === 'prefs') {
-      const chans = ['email', 'sms'].concat(me().app ? ['app'] : []).concat(['none']);
+      const chans = [me().app ? 'app' : 'wallet', 'email', 'sms', 'none'];
       const C = GC.CHANNELS[s.channel], needs = s.channel === 'email' || s.channel === 'sms';
       h = '<h3>' + (s.type === 'join' ? 'Suivre ' : 'Mes préférences · ') + esc(m.name) + '</h3>' +
         '<p class="step"><i>1</i>Que voulez-vous recevoir ? <small>Rien n’est coché d’avance.</small></p>' +
         '<div class="chips">' + GC.topicsFor(m).map(t => '<button class="chip' + (s.topics.includes(t) ? ' on' : '') + (s.hint === t ? ' hint' : '') + '" data-act="sheetTopic" data-t="' + t + '" aria-pressed="' + s.topics.includes(t) + '">' + GC.TOPICS[t].ico + ' ' + GC.TOPICS[t].label + '</button>').join('') + '</div>' +
         '<p class="step"><i>2</i>Comment vous prévenir ?</p>' +
-        '<div class="seg">' + chans.map(c => '<button class="' + (s.channel === c ? 'on' : '') + '" data-act="sheetChannel" data-c="' + c + '">' + GC.CHANNELS[c].ico + '<span>' + (c === 'app' ? 'Notification' : c === 'none' ? 'Aucun message' : GC.CHANNELS[c].label) + '</span></button>').join('') + '</div>' +
+        '<div class="seg">' + chans.map(c => '<button class="' + (s.channel === c ? 'on' : '') + '" data-act="sheetChannel" data-c="' + c + '">' + GC.CHANNELS[c].ico + '<span>' + chLabel(c) + '</span></button>').join('') + '</div>' +
         (needs ? '<label class="fld"><input id="joinVal" type="' + C.type + '" inputmode="' + (C.type === 'tel' ? 'tel' : 'email') + '" placeholder="' + C.ph + '" value="' + esc(s.val || '') + '" data-input="sheetVal" autocomplete="off"></label>' : '') +
         (s.err ? '<p class="err">' + esc(s.err) + '</p>' : '') +
         '<button class="btn block" data-act="sheetSubmit">' + (s.type === 'join' ? 'Suivre ' + esc(m.name) : 'Enregistrer mes choix') + '</button>' +
         '<p class="legal">Gratuit. La fidélité fonctionne même sans accepter de publicité. Modifiable ou supprimable à tout moment.</p>' +
         (s.type === 'prefs' ? '<button class="lnk danger center" data-act="unfollow" data-mid="' + m.id + '">Ne plus suivre ce commerce et retirer mes accords</button>' : '');
+    } else if (s.type === 'welcome') {
+      const rel = GC.rel(m.id), ch = GC.CHANNELS[rel.channel];
+      h = '<h3>Carte ajoutée ✓</h3>' +
+        '<div class="pass" style="--c:' + m.color + '"><span>' + m.ico + '</span><div><b>' + esc(m.name) + '</b><small>' + (m.loyalty.mode === 'stamps' ? rel.stamps + ' / ' + m.loyalty.goal + ' passages' : rel.points + ' / ' + m.loyalty.goal + ' points') + (s.gain ? ' · ' + s.gain + ' crédité' : '') + '</small></div><em>' + ch.ico + '</em></div>' +
+        '<p class="step">Voulez-vous être prévenu ? <small>Facultatif. Rien n’est coché d’avance.</small></p>' +
+        '<div class="chips">' + GC.topicsFor(m).map(t => '<button class="chip' + (s.topics.includes(t) ? ' on' : '') + (s.hint === t ? ' hint' : '') + '" data-act="sheetTopic" data-t="' + t + '" aria-pressed="' + s.topics.includes(t) + '">' + GC.TOPICS[t].ico + ' ' + GC.TOPICS[t].label + '</button>').join('') + '</div>' +
+        '<button class="btn block" data-act="welcomeDone" style="margin-top:14px">' + (s.topics.length ? 'Me prévenir ' + ({ wallet: 'sur ma carte', sms: 'par SMS', app: 'dans l’app', email: 'par e-mail' }[rel.channel]) : 'Non merci, c’est tout') + '</button>' +
+        '<button class="lnk center" data-act="openPrefs" data-mid="' + m.id + '">Choisir un autre canal</button>' +
+        '<p class="legal">' + ({ wallet: 'La carte Wallet prévient sans numéro ni e-mail. Démo : la carte est simulée.', app: 'Vous êtes prévenu dans l’app, sans numéro ni e-mail.' }[rel.channel] || 'Votre numéro sert à la fidélité. La publicité reste votre choix.') + '</p>';
     } else if (s.type === 'code') {
       const r = me().res.find(x => x.id === s.rid), mm = GC.M(r.mid);
       h = '<h3>' + (r.status === 'wait' ? 'C’est réservé ✓' : 'Retiré ✓') + '</h3><p>' + esc(r.title) + ' · ' + esc(mm.name) + '</p>' +
@@ -3314,7 +3460,7 @@ GC.SEED_REVIEWS = {
   A.scan = function (d) {
     const m = GC.M(d.mid), type = d.type || 'store', q = GC.QR_TYPES.find(x => x.id === type) || GC.QR_TYPES[0];
     GC.S.scans[m.id] = (GC.S.scans[m.id] || 0) + 1;
-    me().view = { name: 'shop', mid: m.id, src: type }; me().sheet = null;
+    me().view = { name: 'shop', mid: m.id, src: type, sale: d.sale || '' }; me().sheet = null;
     GC.emit(m.id, '📷', 'QR « ' + q.name + ' » ouvert', 'Visiteur ' + (GC.rel(m.id) && GC.rel(m.id).follow ? 'déjà abonné : ' + GC.meName() : 'non identifié'));
     if (type === 'feedback') me().sheet = { type: 'review', mid: m.id, stars: 0 };
     GC.done('scan'); GC.render();
@@ -3336,7 +3482,8 @@ GC.SEED_REVIEWS = {
   };
   A.openPrefs = d => {
     const r = GC.rel(d.mid); if (!r || !r.follow) return A.openJoin(d);
-    me().sheet = { type: 'prefs', mid: d.mid, topics: r.topics.slice(), channel: r.channel, val: GC.contactFor(r.channel) === 'Genius Life' ? '' : GC.contactFor(r.channel) };
+    const w = me().sheet && me().sheet.type === 'welcome' ? me().sheet.topics : null;
+    me().sheet = { type: 'prefs', mid: d.mid, topics: (w || r.topics).slice(), channel: r.channel, val: GC.contactFor(r.channel) };
     me().view = { name: 'shop', mid: d.mid }; GC.render();
   };
   A.sheetTopic = d => { const s = me().sheet, i = s.topics.indexOf(d.t); i < 0 ? s.topics.push(d.t) : s.topics.splice(i, 1); s.err = ''; GC.render(); };
@@ -3367,6 +3514,51 @@ GC.SEED_REVIEWS = {
     }
     me().sheet = null; GC.render();
   };
+  /* inscription à zéro champ : un geste, la carte existe, aucune publicité */
+  A.quickJoin = function (d) {
+    const m = GC.M(d.mid), rel = GC.ensureRel(m.id);
+    if (!me().name && !me().email && !me().phone && !me().card) me().card = 'Carte n° ' + Math.floor(1000 + Math.random() * 9000);
+    rel.follow = true; rel.topics = []; rel.channel = me().app ? 'app' : 'wallet'; rel.since = rel.since || Date.now(); delete rel.pending;
+    const gain = d.sale ? claim(d.sale) : '';
+    GC.logConsent(m.id, 'Carte créée', 'Aucune publicité · ' + GC.CHANNELS[rel.channel].label);
+    GC.emit(m.id, '👋', GC.meName() + ' a pris sa carte', 'En 1 geste · aucune publicité' + (gain ? ' · ticket rattaché, ' + gain : ''), 'ok');
+    me().sheet = { type: 'welcome', mid: m.id, topics: [], gain, hint: { save: 'antigaspi', booking: 'dispo' }[d.src] || null };
+    GC.done('join'); GC.render();
+  };
+  A.welcomeDone = function () {
+    const s = me().sheet, m = GC.M(s.mid), rel = GC.rel(m.id);
+    if (s.topics.length) {
+      rel.topics = s.topics.slice();
+      const what = rel.topics.map(t => GC.TOPICS[t].short).join(', '), how = GC.CHANNELS[rel.channel].label;
+      GC.logConsent(m.id, 'Accord donné', what + ' · ' + how);
+      GC.emit(m.id, '✅', GC.meName() + ' accepte d’être prévenu', how + ' · ' + what, 'ok');
+      GC.deliver(m.id, { title: 'C’est noté', body: 'Vous serez prévenu pour : ' + what + '. Un geste pour tout arrêter.' });
+    }
+    me().sheet = null; GC.render();
+  };
+  A.claimSale = function (d) {
+    const s = GC.S.sales.find(x => x.id === d.sale), g = claim(d.sale); if (!g) return;
+    GC.emit(s.mid, '🧾', 'Ticket rattaché à la carte de ' + GC.meName(), eur(s.total) + ' · ' + g, 'ok');
+    GC.toast('Achat rattaché : ' + g, 'life'); GC.render();
+  };
+  /* inscription faite par le caissier : rien n’existe tant que le client n’a pas confirmé */
+  A.confirmCard = function (d) {
+    const m = GC.M(d.mid), rel = GC.ensureRel(m.id), p = rel.pending; if (!p) return;
+    rel.follow = true; rel.topics = []; rel.channel = 'sms'; rel.since = rel.since || Date.now(); delete rel.pending;
+    const gain = p.sale ? claim(p.sale) : '';
+    GC.logConsent(m.id, 'Carte créée en caisse', 'Confirmée par SMS par le client · aucune publicité');
+    GC.emit(m.id, '✅', GC.meName() + ' a confirmé sa carte', 'Inscription en caisse' + (gain ? ' · ticket rattaché, ' + gain : ''), 'ok');
+    me().view = { name: 'shop', mid: m.id }; me().sheet = { type: 'welcome', mid: m.id, topics: [], gain };
+    GC.done('join'); GC.render();
+  };
+  A.refuseCard = function (d) {
+    const rel = GC.rel(d.mid); if (!rel || !rel.pending) return;
+    delete rel.pending; me().phone = '';
+    GC.logConsent(d.mid, 'Refus', 'Inscription en caisse refusée · numéro effacé');
+    GC.emit(d.mid, '🚫', 'Inscription en caisse refusée', 'Le numéro saisi a été effacé', 'bad');
+    GC.toast('Demande refusée, numéro effacé', 'life'); GC.render();
+  };
+
   A.unfollow = function (d) {
     const rel = GC.rel(d.mid); rel.follow = false; rel.topics = []; rel.channel = 'none';
     GC.logConsent(d.mid, 'Retrait total', 'Tous les envois arrêtés immédiatement');
@@ -3397,10 +3589,10 @@ GC.SEED_REVIEWS = {
   };
 
   A.install = function () {
-    const n = followed().length; me().app = true; me().tab = 'home'; me().view = { name: 'tab' }; me().sheet = null;
+    const n = followed().length; Object.values(me().rel).forEach(r => { if (r.channel === 'wallet') r.channel = 'app'; }); me().app = true; me().tab = 'home'; me().view = { name: 'tab' }; me().sheet = null;
     GC.toast(n ? 'App installée : ' + n + ' commerce' + (n > 1 ? 's' : '') + ' retrouvé' + (n > 1 ? 's' : '') : 'App installée', 'life'); GC.render();
   };
-  A.uninstall = () => { me().app = false; me().view = { name: 'scan' }; Object.values(me().rel).forEach(r => { if (r.channel === 'app') r.channel = 'none'; }); GC.render(); };
+  A.uninstall = () => { me().app = false; me().view = { name: 'scan' }; Object.values(me().rel).forEach(r => { if (r.channel === 'app') r.channel = 'wallet'; }); GC.render(); };
   A.saveProfile = function () {
     me().name = document.getElementById('pfName').value.trim(); me().email = document.getElementById('pfEmail').value.trim(); me().phone = document.getElementById('pfPhone').value.trim();
     GC.toast('Profil enregistré', 'life'); GC.render();
@@ -3414,14 +3606,17 @@ GC.SEED_REVIEWS = {
   const GC = window.GC, { esc, eur, num } = GC, A = GC.act;
   const P = () => GC.S.pro, cur = () => GC.M(P().mid);
   const DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
-  const NAV = [['today', '◉', 'Aujourd’hui'], ['qr', '▦', 'QR codes'], ['offers', '⚡', 'Offres'], ['bookings', '🛍', 'Réservations'], ['clients', '☺', 'Clients'],
-  ['campaigns', '✉', 'Messages'], ['autos', '⟳', 'Automatisations'], ['trust', '🛡', 'Consentements'], ['reviews', '★', 'Avis']];
+  /* trois écrans pour tous les jours, le reste rangé derrière « Plus » */
+  const NAV = [['today', '◉', 'Aujourd’hui'], ['clients', '☺', 'Mes clients'], ['publish', '⚡', 'Publier']];
+  const MORE = [['qr', '▦', 'QR codes'], ['autos', '⟳', 'Scénarios'], ['trust', '🛡', 'Qui accepte quoi'], ['reviews', '★', 'Avis'], ['plan', '€', 'Mon abonnement']];
+  const lastSale = mid => GC.S.sales.find(x => x.mid === mid);
+  const gainTxt = (m, total) => m.loyalty.mode === 'stamps' ? '+1 passage' : '+' + Math.round(total * 10) + ' points';
 
   const myRes = mid => GC.S.me.res.filter(r => r.mid === mid);
   const inactive = mid => GC.customers(mid).filter(c => c.last > 45 && !c.out).length;
 
   function audLine(a) {
-    return '<div class="aud"><div class="aud-ok"><b class="mono">' + a.ok + '</b><span>clients recevront le message<small>SMS ' + a.byCh.sms + ' · e-mail ' + a.byCh.email + ' · app ' + a.byCh.app + '</small></span></div>' +
+    return '<div class="aud"><div class="aud-ok"><b class="mono">' + a.ok + '</b><span>clients recevront le message<small>SMS ' + a.byCh.sms + ' · e-mail ' + a.byCh.email + ' · app ' + a.byCh.app + (a.byCh.wallet ? ' · Wallet ' + a.byCh.wallet : '') + '</small></span></div>' +
       '<div class="aud-no"><b class="mono">' + (a.total - a.ok) + '</b><span>exclus automatiquement<small>' + a.noTopic + ' sans accord sur ce sujet · ' + a.noChannel + ' sans canal · ' + a.out + ' désinscrits</small></span></div></div>';
   }
 
@@ -3443,12 +3638,55 @@ GC.SEED_REVIEWS = {
       '<div class="kpi"><small>Clients fidélisés</small><b class="mono">' + num(fid) + '</b><span>+38 cette semaine</span></div>' +
       '<div class="kpi"><small>QR ouverts aujourd’hui</small><b class="mono">' + (37 + (GC.S.scans[m.id] || 0)) + '</b><span>dont ' + (GC.S.scans[m.id] || 0) + ' pendant la démo</span></div>' +
       '<div class="kpi"><small>À retirer</small><b class="mono">' + res.filter(r => r.status === 'wait').length + '</b><span>' + eur(res.filter(r => r.status === 'wait').reduce((s, r) => s + r.price, 0)) + ' attendus</span></div></div>' +
+      '<div class="cols">' + vTill() + vBookings() + '</div>' +
       '<div class="cols"><div><div class="card ai"><div class="card-h"><h3>Votre briefing</h3><span class="tag">Genius AI · simulé</span></div>' +
       brief.map(b => '<div class="brief"><i>' + b.ico + '</i><div><b>' + esc(b.t) + '</b><p>' + esc(b.d) + '</p></div><button class="btn sm ghosty" data-act="' + b.act + '" data-arg="' + b.arg + '" data-view="' + b.arg + '">' + b.b + '</button></div>').join('') + '</div>' +
       '<div class="card"><div class="card-h"><h3>Fréquentation de la semaine</h3></div><div class="bars">' + m.week.map((v, i) => '<div class="' + (i === weak ? 'weak' : '') + '"><i style="height:' + Math.max(v, 3) + '%"></i><span>' + DAYS[i] + '</span></div>').join('') + '</div></div></div>' +
       '<div class="card feed"><div class="card-h"><h3>En direct</h3><span class="live">● direct</span></div>' +
       ev.slice(0, 12).map(e => '<div class="ev ' + (e.tone || '') + (e.fresh ? ' fresh' : '') + '"><i>' + e.ico + '</i><div><b>' + esc(e.title) + '</b><small>' + esc(e.sub) + '</small></div><time class="mono">' + GC.hm(e.ts) + '</time></div>').join('') +
       '<p class="foot">Les simples scans seraient regroupés en statistiques pour ne pas noyer le commerçant.</p></div></div>';
+  }
+
+  /* la caisse : le seul endroit où l’on sait qu’un achat vient d’avoir lieu */
+  function vTill() {
+    const m = cur(), s = lastSale(m.id), rel = GC.rel(m.id);
+    let h = '<div class="card till"><div class="card-h"><h3>Caisse</h3><span class="tag">Écran client · simulé</span></div>';
+    if (s && !s.claimed) {
+      h += '<div class="till-in"><div class="till-screen"><small>Merci ! Payé</small><b class="mono">' + eur(s.total) + '</b>' + GC.qr(GC.qrUrl(m.id, 'ticket') + '/' + s.id, 116) +
+        '<span>' + (rel && rel.follow ? 'Scannez : ' + gainTxt(m, s.total) + ' sur votre carte' : 'Votre carte de fidélité ? Scannez : ' + gainTxt(m, s.total)) + '</span></div>' +
+        '<div class="till-side"><p>Le QR de ce ticket est unique. Il prouve l’achat : la carte est créditée tout de suite.</p>' +
+        '<button class="btn sm" data-act="testTicket" data-sale="' + s.id + '">Tester côté client</button>' +
+        (rel && rel.follow ? '' : rel && rel.pending ? '<span class="pill off">SMS envoyé, en attente du client</span>' : '<button class="btn sm ghosty" data-act="cashierForm" data-sale="' + s.id + '">Inscrire avec son numéro</button>') +
+        '<button class="lnk mute" data-act="cashSale">Vente suivante ›</button></div></div>';
+    } else {
+      h += (s ? '<p class="okk">✓ Dernier ticket (' + eur(s.total) + ') rattaché · ' + esc(s.who || 'client') + '</p>' : '') +
+        '<p class="lead">Après chaque paiement, l’écran client propose la carte de fidélité. Un outil de fidélité externe ne voit pas ce moment : la caisse, si.</p>' +
+        '<button class="btn" data-act="cashSale">Encaisser une vente (démo)</button>';
+    }
+    return h + '</div>';
+  }
+
+  function vPublish() {
+    return '<div class="row pub"><button class="btn" data-act="newOffer" data-arg="blank">⚡ Publier une offre</button><button class="btn ghosty" data-act="newCampaign" data-arg="blank">✉ Envoyer un message</button></div>' + vOffers() + vCampaigns();
+  }
+
+  function vPlan() {
+    const m = cur(), sub = GC.S.sub[m.id] || { plan: 'growth' }, pl = GC.PLANS.find(x => x.id === sub.plan);
+    const d = new Date(), next = new Date(d.getFullYear(), d.getMonth() + 1, 1), end = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+    let h = '<div class="plans">' + GC.PLANS.map(x => '<div class="plan' + (x.id === sub.plan && !sub.cancel ? ' on' : '') + '"><small>' + x.name + '</small><b class="mono">' + (x.price ? x.price + ' €' : '0 €') + '</b><em>' + (x.note || 'HT par mois') + '</em><span>' + x.desc + '</span>' +
+      (x.id === sub.plan && !sub.cancel ? '<i class="pill">Votre formule</i>' : '<button class="btn sm ghosty" data-act="setPlan" data-plan="' + x.id + '">Choisir</button>') + '</div>').join('') + '</div>';
+    if (sub.cancel) {
+      h += '<div class="card receipt"><div class="card-h"><h3>Résiliation enregistrée</h3><span class="tag mono">n° ' + sub.ref + '</span></div>' +
+        '<p>Demande reçue le <b class="mono">' + GC.dmy(sub.cancel) + ' à ' + GC.hm(sub.cancel) + '</b>. Accès jusqu’au <b class="mono">' + GC.dmy(sub.end) + '</b>. Aucun frais, aucun prélèvement après cette date.</p>' +
+        '<p>Votre fichier clients et vos preuves d’accord restent exportables pendant 30 jours.</p>' +
+        '<div class="row"><button class="btn sm" data-act="resumePlan">Annuler la résiliation</button></div></div>';
+    } else {
+      h += '<div class="card"><div class="card-h"><h3>' + pl.name + ' · ' + (pl.price ? pl.price + ' € HT par mois' : 'inclus avec la caisse') + '</h3><span class="tag">Sans engagement</span></div>' +
+        '<p>' + (pl.price ? 'Prochain prélèvement le <b class="mono">' + GC.dmy(next) + '</b>. ' : '') + 'Vous arrêtez quand vous voulez, ici, sans appel ni courrier.</p>' +
+        (pl.price ? '<div class="row" style="margin-top:12px"><button class="btn sm ghosty" data-act="cancelPlan" data-end="' + end.getTime() + '">Résilier en un clic</button></div>' : '') + '</div>';
+    }
+    return h + '<div class="card"><div class="card-h"><h3>Ce qui est promis</h3></div><ul class="rules"><li>✓ Les prix sont publics, les mêmes pour tous.</li><li>✓ Pas d’engagement de durée.</li><li>✓ Résiliation en un clic, avec un accusé daté et numéroté.</li><li>✓ Toute hausse annoncée 60 jours avant.</li><li>✓ SMS facturés au coût réel, affiché avant chaque envoi.</li><li>✓ Vos données s’exportent à tout moment.</li></ul>' +
+      '<p class="foot">Prix et promesses : hypothèses à valider avec Genius. Elles répondent aux plaintes les plus fréquentes relevées chez les concurrents (engagement long, hausses, résiliation ignorée). Signal tiré d’avis isolés, pas une statistique.</p></div>';
   }
 
   function vQr() {
@@ -3470,20 +3708,21 @@ GC.SEED_REVIEWS = {
 
   function vBookings() {
     const m = cur(), list = myRes(m.id);
-    return '<div class="card"><div class="card-h"><h3>Réservations</h3><span class="tag">Le client montre son code en caisse</span></div>' +
+    return '<div class="card"><div class="card-h"><h3>À retirer</h3><span class="tag">Le client montre son code</span></div>' +
       (list.length ? list.map(r => '<div class="bk ' + r.status + '"><b class="mono code">' + r.code + '</b><div><b>' + esc(r.title) + '</b><small>' + esc(GC.meName()) + ' · ' + GC.hm(r.ts) + ' · ' + eur(r.price) + '</small></div>' +
         (r.status === 'wait' ? '<button class="btn sm" data-act="pickup" data-rid="' + r.id + '">Valider le retrait</button>' : '<span class="okk">✓ Retiré · ticket envoyé</span>') + '</div>').join('')
-        : '<p class="empty">Aucune réservation pour l’instant. Côté client, réservez une offre : elle apparaîtra ici.</p>') + '</div>';
+        : '<p class="empty">Rien à retirer. Côté client, réservez une offre : elle apparaîtra ici.</p>') + '</div>';
   }
 
   function vClients() {
     const m = cur(), seg = P().seg || 'all', all = GC.customers(m.id);
     const SEG = { all: ['Tous', () => true], loyal: ['Fidèles', c => c.visits >= 10], sleep: ['À réactiver', c => c.last > 45], fresh: ['Nouveaux', c => c.visits <= 2], nopub: ['Sans publicité', c => c.out || c.channel === 'none' || !c.topics.length] };
     const rows = all.filter(SEG[seg][1]).slice(0, 14), rel = GC.rel(m.id);
-    const meRow = rel && (rel.follow || myRes(m.id).length) ? '<tr class="me"><td><b>' + esc(GC.meName()) + '</b><small>vous, pendant la démo</small></td><td class="mono">' + (rel.stamps || myRes(m.id).filter(r => r.status === 'done').length) + '</td><td>aujourd’hui</td><td>' +
-      (rel.follow ? GC.CHANNELS[rel.channel].label : 'Non abonné') + '</td><td>' + (rel.topics.length ? rel.topics.map(t => '<span class="pill">' + GC.TOPICS[t].short + '</span>').join('') : '<span class="pill off">aucune publicité</span>') + '</td></tr>' : '';
+    const meRow = rel && (rel.follow || rel.pending || myRes(m.id).length) ? '<tr class="me"><td><b>' + esc(GC.meName()) + '</b><small>vous, pendant la démo</small></td><td class="mono">' + (rel.stamps || myRes(m.id).filter(r => r.status === 'done').length) + '</td><td>aujourd’hui</td><td>' +
+      (rel.follow ? GC.CHANNELS[rel.channel].label : rel.pending ? '<span class="pill off">SMS en attente</span>' : 'Sans carte') + '</td><td>' + (rel.topics.length ? rel.topics.map(t => '<span class="pill">' + GC.TOPICS[t].short + '</span>').join('') : '<span class="pill off">aucune publicité</span>') + '</td></tr>' : '';
     return '<div class="chips">' + Object.keys(SEG).map(k => '<button class="chip' + (k === seg ? ' on' : '') + '" data-act="proSeg" data-seg="' + k + '">' + SEG[k][0] + ' <i class="mono">' + all.filter(SEG[k][1]).length + '</i></button>').join('') +
-      (seg === 'sleep' ? '<button class="btn sm" data-act="newCampaign" data-arg="winback">Relancer ce segment</button>' : '') + '</div>' +
+      (seg === 'sleep' ? '<button class="btn sm" data-act="newCampaign" data-arg="winback">Relancer ce segment</button>' : '') +
+      '<span class="grow"></span><button class="btn sm" data-act="cashierForm" data-sale="">+ Inscrire un client</button><button class="lnk" data-act="proView" data-view="trust">Qui accepte quoi ›</button></div>' +
       '<div class="card"><table class="tbl"><thead><tr><th>Client</th><th>Passages</th><th>Dernière visite</th><th>Canal</th><th>Accords</th></tr></thead><tbody>' + meRow +
       rows.map(c => '<tr><td><b>' + esc(c.name) + '</b><small>panier moyen ' + eur(c.basket) + '</small></td><td class="mono">' + c.visits + '</td><td>' + (c.last ? 'il y a ' + c.last + ' j' : 'aujourd’hui') + '</td><td>' + (c.out ? '<span class="pill bad">désinscrit</span>' : GC.CHANNELS[c.channel].label) + '</td><td>' +
         (c.out || !c.topics.length ? '<span class="pill off">aucune publicité</span>' : c.topics.map(t => '<span class="pill">' + GC.TOPICS[t].short + '</span>').join('')) + '</td></tr>').join('') + '</tbody></table>' +
@@ -3523,20 +3762,24 @@ GC.SEED_REVIEWS = {
   }
 
   function vReviews() {
-    const list = GC.S.reviews[cur().id], avg = list.reduce((s, r) => s + r.stars, 0) / list.length;
+    const list = GC.S.reviews[cur().id], avg = list.length ? list.reduce((s, r) => s + r.stars, 0) / list.length : 0;
     return '<div class="cols"><div class="card"><div class="card-h"><h3>Avis reçus</h3><span class="tag mono">' + avg.toFixed(1).replace('.', ',') + ' / 5 · ' + list.length + ' avis</span></div>' +
-      list.map(r => '<div class="rev' + (r.mine ? ' fresh' : '') + '"><div><b>' + esc(r.who) + '</b><span class="st">' + '★'.repeat(r.stars) + '<i>' + '★'.repeat(5 - r.stars) + '</i></span><small>' + r.ago + '</small></div><p>' + esc(r.text) + '</p></div>').join('') + '</div>' +
+      (list.length ? '' : '<p class="empty">Pas encore d’avis.</p>') + list.map(r => '<div class="rev' + (r.mine ? ' fresh' : '') + '"><div><b>' + esc(r.who) + '</b><span class="st">' + '★'.repeat(r.stars) + '<i>' + '★'.repeat(5 - r.stars) + '</i></span><small>' + r.ago + '</small></div><p>' + esc(r.text) + '</p></div>').join('') + '</div>' +
       '<div class="card"><div class="card-h"><h3>Les règles du jeu</h3></div><ul class="rules"><li>✓ Tous les clients sont sollicités, satisfaits ou non.</li><li>✓ Aucun point ni cadeau contre un avis.</li><li>✓ Les avis négatifs remontent au commerçant en premier, pour qu’il réponde.</li><li>✕ Pas de tri pour n’envoyer que les clients contents vers Google.</li></ul><p class="foot">Les règles de Google interdisent de récompenser les avis ou de filtrer les clients sollicités. À revérifier avant lancement.</p></div></div>';
   }
 
-  const VIEWS = { today: vToday, qr: vQr, offers: vOffers, bookings: vBookings, clients: vClients, campaigns: vCampaigns, autos: vAutos, trust: vTrust, reviews: vReviews };
+  const VIEWS = { today: vToday, clients: vClients, publish: vPublish, qr: vQr, autos: vAutos, trust: vTrust, reviews: vReviews, plan: vPlan };
 
   GC.renderPro = function () {
-    const p = P(), m = cur(), wait = myRes(m.id).filter(r => r.status === 'wait').length, nav = NAV.find(n => n[0] === p.view);
+    if (!VIEWS[P().view]) P().view = 'today';
+    const p = P(), m = cur(), wait = myRes(m.id).filter(r => r.status === 'wait').length, nav = NAV.concat(MORE).find(n => n[0] === p.view);
+    const inMore = MORE.some(n => n[0] === p.view), open = p.more || inMore;
+    const btn = n => '<button class="' + (n[0] === p.view ? 'on' : '') + '" data-act="proView" data-view="' + n[0] + '"><i>' + n[1] + '</i><span>' + n[2] + '</span>' + (n[0] === 'today' && wait ? '<b class="badge">' + wait + '</b>' : '') + '</button>';
     document.getElementById('pro').innerHTML =
       '<aside class="p-side"><label class="p-shop" style="--c:' + m.color + ';--s:' + m.soft + '"><span class="av">' + m.ico + '</span><select data-change="proMerchant" aria-label="Commerce">' +
-      GC.MERCHANTS.map(x => '<option value="' + x.id + '"' + (x.id === m.id ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select></label>' +
-      '<nav>' + NAV.map(n => '<button class="' + (n[0] === p.view ? 'on' : '') + '" data-act="proView" data-view="' + n[0] + '"><i>' + n[1] + '</i><span>' + n[2] + '</span>' + (n[0] === 'bookings' && wait ? '<b class="badge">' + wait + '</b>' : '') + '</button>').join('') + '</nav>' +
+      GC.MERCHANTS.map(x => '<option value="' + x.id + '"' + (x.id === m.id ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '<option value="+new">＋ Nouveau commerce…</option></select></label>' +
+      '<nav>' + NAV.map(btn).join('') + '<button class="more' + (open ? ' open' : '') + '" data-act="proMore" aria-expanded="' + open + '"><i>⋯</i><span>Plus</span></button>' + (open ? MORE.map(btn).join('') : '') + '</nav>' +
+      '<button class="p-new" data-act="setupStart"><i>＋</i><span>Mettre en route un commerce</span></button>' +
       '<p class="p-foot">genius pro<br><small>' + esc(m.type) + ' · ' + esc(m.city) + '</small></p></aside>' +
       '<div class="p-main" data-scroll="pro-' + p.view + '"><header class="p-head"><div><small>' + esc(m.name) + '</small><h2>' + nav[2] + '</h2></div>' +
       '<button class="btn" data-act="newOffer" data-arg="blank">+ Publier une offre</button></header>' + VIEWS[p.view]() + '</div>';
@@ -3598,12 +3841,94 @@ GC.SEED_REVIEWS = {
     GC.emit(m.id, '✉️', 'Message envoyé : ' + title, a.ok + ' destinataires · ' + (a.total - a.ok) + ' exclus', 'ok');
     if (a.me) GC.deliver(m.id, { topic, title, body });
     else if (rel && (rel.since || rel.follow)) GC.emit(m.id, '🛡️', 'Envoi bloqué vers ' + GC.meName(), !rel.follow ? 'Ce client a retiré son accord' : 'Pas d’accord pour le sujet « ' + GC.TOPICS[topic].short + ' »', 'bad');
-    GC.done('publish'); GC.sheet(''); P().view = 'campaigns'; GC.render();
+    GC.done('publish'); GC.sheet(''); P().view = 'publish'; GC.render();
   };
 
   /* ---------- actions ---------- */
   A.proView = d => { P().view = d.view || d.arg; P().sim = null; GC.render(); };
-  A.proMerchant = (d, el) => { P().mid = el.value; P().sim = null; GC.render(); };
+  A.proMore = () => { P().more = !(P().more || MORE.some(n => n[0] === P().view)); if (!P().more && MORE.some(n => n[0] === P().view)) P().view = 'today'; GC.render(); };
+  A.proMerchant = (d, el) => { if (el.value === '+new') { GC.render(); return A.setupStart(); } P().mid = el.value; P().sim = null; GC.render(); };
+
+  /* ---------- caisse ---------- */
+  A.cashSale = function () {
+    const m = cur(), t = Math.max(1.2, Math.round(m.surplus.was * (.3 + Math.random() * .6) * 10) / 10);
+    GC.S.sales.unshift({ id: GC.uid('s'), mid: m.id, total: t, title: 'Achat en boutique', ts: Date.now(), no: String(Math.floor(1e5 + Math.random() * 9e5)), claimed: false });
+    if (GC.S.sales.length > 20) GC.S.sales.length = 20;
+    GC.emit(m.id, '🧾', 'Vente encaissée : ' + eur(t), 'Carte de fidélité proposée sur l’écran client');
+    P().view = 'today'; GC.render();
+  };
+  A.testTicket = d => { if (GC.S.mode === 'pro') GC.S.mode = innerWidth < 980 ? 'client' : 'duo'; A.scan({ mid: P().mid, type: 'ticket', sale: d.sale }); };
+  A.cashierForm = function (d) {
+    const m = cur(), rel = GC.rel(m.id);
+    if (rel && rel.follow) return GC.toast('Ce client a déjà sa carte');
+    GC.sheet('<h3>Inscrire un client en caisse</h3><p class="lead">Le client dicte son numéro. Il reçoit un SMS et confirme lui-même. Sans confirmation, rien n’est créé.</p>' +
+      '<label class="fld">Mobile du client<input id="cjPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="06 12 34 56 78"></label>' +
+      '<p class="legal" style="text-align:left">Le numéro sert à la fidélité, pas à la publicité. Seul le client peut accepter des messages, depuis son téléphone.</p>' +
+      '<div class="row end"><button class="btn ghosty" data-act="closeSheet">Annuler</button><button class="btn" data-act="cashierSend" data-sale="' + (d.sale || '') + '">Envoyer le SMS</button></div>');
+  };
+  A.cashierSend = function (d) {
+    const m = cur(), val = document.getElementById('cjPhone').value.trim();
+    if (val.replace(/\D/g, '').length < 10) return GC.toast('Il manque des chiffres au numéro');
+    const rel = GC.ensureRel(m.id), sale = d.sale && GC.S.sales.find(x => x.id === d.sale && !x.claimed);
+    GC.S.me.phone = val; rel.pending = { ts: Date.now(), sale: sale ? sale.id : '' };
+    GC.S.me.msgs.unshift({ id: GC.uid('m'), ts: Date.now(), mid: m.id, channel: 'sms', read: false, transac: true, confirm: true, title: 'Confirmez votre carte de fidélité',
+      body: 'Votre numéro vient d’être saisi en caisse.' + (sale ? ' ' + gainTxt(m, sale.total) + ' vous attend.' : '') + ' Confirmez pour activer la carte. Sinon, ne faites rien : le numéro sera effacé.' });
+    GC.emit(m.id, '📲', 'SMS de confirmation envoyé', GC.meName() + ' · carte en attente');
+    if (GC.S.mode === 'duo') { GC.S.me.view = { name: 'msgs' }; GC.S.me.sheet = null; }
+    if (GC.S.mode !== 'pro') GC.toast('💬 SMS reçu : confirmez votre carte', 'life');
+    GC.sheet(''); GC.render();
+  };
+
+  /* ---------- abonnement ---------- */
+  A.setPlan = d => { GC.S.sub[P().mid] = { plan: d.plan }; GC.toast('Formule ' + GC.PLANS.find(x => x.id === d.plan).name + ' activée'); GC.render(); };
+  A.cancelPlan = function (d) {
+    const sub = GC.S.sub[P().mid] || (GC.S.sub[P().mid] = { plan: 'growth' });
+    sub.cancel = Date.now(); sub.end = +d.end; sub.ref = 'R-' + String(Math.floor(1e5 + Math.random() * 9e5));
+    GC.emit(P().mid, '📄', 'Résiliation enregistrée', 'Accusé ' + sub.ref + ' · accès jusqu’au ' + GC.dmy(sub.end)); GC.render();
+  };
+  A.resumePlan = function () { const sub = GC.S.sub[P().mid]; delete sub.cancel; delete sub.end; delete sub.ref; GC.toast('Abonnement repris'); GC.render(); };
+
+  /* ---------- mise en route en trois étapes ---------- */
+  function nameFromLink(u) {
+    try {
+      let m = u.match(/\/maps\/place\/([^/@?]+)/); if (m) return decodeURIComponent(m[1].replace(/\+/g, ' ')).trim();
+      m = u.match(/g\.page\/(?:r\/)?([a-z0-9-]{3,})/i); if (m && /-/.test(m[1])) return m[1].split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+    } catch (e) { }
+    return '';
+  }
+  const stepsBar = n => '<ol class="su-steps">' + ['Votre fiche', 'On vérifie', 'C’est prêt'].map((t, i) => '<li class="' + (i < n ? 'done' : i === n ? 'now' : '') + '"><i>' + (i < n ? '✓' : i + 1) + '</i>' + t + '</li>').join('') + '</ol>';
+  const tradeLine = k => { const L = GC.TRADES[k].loyalty; return L.mode === 'stamps' ? L.goal + ' passages' : L.goal + ' points'; };
+  A.setupStart = function () {
+    GC.sheet('<h3>Mettre en route un commerce</h3>' + stepsBar(0) +
+      '<label class="fld">Le lien de votre fiche Google<input id="suUrl" inputmode="url" autocomplete="off" placeholder="https://www.google.com/maps/place/…"></label>' +
+      '<p class="legal" style="text-align:left">Démo : seul le nom est lu, dans le lien lui-même. En vrai, adresse, horaires et photos viendraient de l’API Google Business Profile, avec votre accord.</p>' +
+      '<div class="row end"><button class="lnk mute" data-act="setupCheck" data-skip="1">Je n’ai pas de fiche</button><button class="btn" data-act="setupCheck">Lire ma fiche</button></div>');
+  };
+  A.setupCheck = function (d) {
+    const url = d.skip ? '' : document.getElementById('suUrl').value.trim();
+    if (!d.skip && !/^https?:\/\/|google|goo\.gl|g\.page/i.test(url)) return GC.toast('Collez un lien de fiche Google');
+    const name = nameFromLink(url), trade = GC.guessTrade(name || ''), T = GC.TRADES[trade];
+    GC.sheet('<h3>Mettre en route un commerce</h3>' + stepsBar(1) +
+      (url && !name ? '<p class="note">Lien court : le nom ne se lit pas dans l’adresse. Tapez-le.</p>' : name ? '<p class="okk" style="margin-bottom:12px">✓ Nom lu dans le lien. Vérifiez et corrigez.</p>' : '') +
+      '<div class="f-grid"><label class="fld wide">Nom du commerce<input id="suName" value="' + esc(name) + '" placeholder="Ex. : Boulangerie Dupont"></label>' +
+      '<label class="fld">Métier<select id="suTrade" data-change="setupTrade">' + Object.keys(GC.TRADES).map(k => '<option value="' + k + '"' + (k === trade ? ' selected' : '') + '>' + GC.TRADES[k].label + '</option>').join('') + '</select></label>' +
+      '<label class="fld">Ville ou quartier<input id="suCity" placeholder="Facultatif"></label>' +
+      '<label class="fld wide">Récompense de fidélité <small id="suGoal">au bout de ' + tradeLine(trade) + '</small><input id="suReward" value="' + esc(T.loyalty.reward) + '"></label></div>' +
+      '<div class="row end"><button class="btn ghosty" data-act="setupStart">Retour</button><button class="btn" data-act="setupDone">Créer mon espace</button></div>');
+  };
+  A.setupTrade = (d, el) => { const T = GC.TRADES[el.value]; document.getElementById('suReward').value = T.loyalty.reward; document.getElementById('suGoal').textContent = 'au bout de ' + tradeLine(el.value); };
+  A.setupDone = function () {
+    const g = id => document.getElementById(id).value.trim(), name = g('suName');
+    if (name.length < 2) return GC.toast('Donnez le nom du commerce');
+    const m = GC.makeMerchant(name.slice(0, 40), g('suTrade'), g('suCity').slice(0, 40), g('suReward').slice(0, 60));
+    GC.S.extra.push(m); GC.mergeExtra(); P().mid = m.id; P().view = 'today'; P().sim = null;
+    GC.emit(m.id, '🚀', 'Espace créé', 'Page, carte de fidélité et QR codes prêts');
+    GC.render();
+    GC.sheet('<h3>' + esc(m.name) + ' est en ligne</h3>' + stepsBar(3) +
+      '<div class="su-done"><div class="qr-box">' + GC.qr(GC.qrUrl(m.id, 'store'), 150) + '</div><ul class="rules"><li>✓ La page du commerce</li><li>✓ La carte : ' + esc(m.loyalty.reward.toLowerCase()) + ', ' + tradeLine(m.trade) + '</li><li>✓ Six QR codes à imprimer</li><li>✓ Une première offre suggérée dans le briefing</li></ul></div>' +
+      '<div class="row end"><button class="btn ghosty" data-act="closeSheet">Voir mon espace</button><button class="btn" data-act="setupTest">Tester côté client</button></div>');
+  };
+  A.setupTest = () => { GC.sheet(''); A.testScan({ type: 'store' }); };
   A.proSeg = d => { P().seg = d.seg; GC.render(); };
   A.testScan = d => { if (GC.S.mode === 'pro') GC.S.mode = innerWidth < 980 ? 'client' : 'duo'; A.scan({ mid: P().mid, type: d.type }); };
   A.dlQr = function (d) {
@@ -3675,6 +4000,25 @@ GC.SEED_REVIEWS = {
     ['La propriété', 'Code, API, distribution, marque blanche : à écrire noir sur blanc entre les parties.']
   ];
 
+  const NEWS = [
+    ['Carte en un geste', 'Scan, un bouton, la carte existe. Rien à remplir.', 'client', '', 'scan'],
+    ['Inscription au ticket', 'Après le paiement, un QR unique crédite la carte.', 'pro', 'today', 'sale'],
+    ['Le caissier inscrit', 'Un numéro dicté, un SMS, le client confirme.', 'pro', 'clients', 'cashier'],
+    ['Trois écrans', 'Aujourd’hui, Mes clients, Publier. Le reste sous « Plus ».', 'pro', 'today', ''],
+    ['Prêt en trois étapes', 'Le lien de la fiche Google suffit pour démarrer.', 'pro', 'today', 'setup'],
+    ['Prix public, sans engagement', 'Résiliation en un clic, accusé daté.', 'pro', 'plan', '']
+  ];
+  A.goNew = function (d) {
+    const wide = innerWidth >= 980;
+    GC.S.mode = wide ? 'duo' : d.side;
+    if (d.side === 'client') { GC.S.me.app = false; GC.S.me.view = { name: 'scan' }; GC.S.me.sheet = null; }
+    else GC.S.pro.view = d.view;
+    GC.render(); scrollTo(0, 0);
+    if (d.go === 'sale' && !(GC.S.sales.find(x => x.mid === GC.S.pro.mid && !x.claimed))) A.cashSale();
+    if (d.go === 'cashier') A.cashierForm({ sale: '' });
+    if (d.go === 'setup') A.setupStart();
+  };
+
   function sim() {
     const g = id => +document.getElementById(id).value, parc = g('sParc'), taux = g('sTaux'), arpu = g('sArpu');
     const n = Math.round(parc * taux / 100), mrr = n * arpu;
@@ -3688,11 +4032,14 @@ GC.SEED_REVIEWS = {
     const el = document.getElementById('concept'); el.dataset.ready = 1;
     el.innerHTML =
       '<div class="c-hero"><span class="tag">Proposition pour Genius Commerce</span><h1>Encaissez aujourd’hui.<br>Faites <em>revenir</em> vos clients demain.</h1>' +
-      '<p>La caisse sait déjà ce qui se vend, à qui et quand. Genius en fait le point de départ de la relation client : un QR code, deux clics, et le commerce garde le lien. Sans app obligatoire.</p>' +
+      '<p>La caisse sait déjà ce qui se vend, à qui et quand. Genius en fait le point de départ de la relation client : un QR code, un geste, et le commerce garde le lien. Sans app obligatoire.</p>' +
       '<button class="btn big" data-act="goDemo">Voir la démo en direct →</button></div>' +
 
+      '<section class="c-new"><h2>Ce qui a <em>changé</em> <small class="mono">version 2 · 9 déc. 2026</small></h2><div class="c-news">' + NEWS.map((n, i) => '<button data-act="goNew" data-side="' + n[2] + '" data-view="' + n[3] + '" data-go="' + n[4] + '"><i class="mono">' + (i + 1) + '</i><b>' + n[0] + '</b><span>' + n[1] + '</span><em>Voir ›</em></button>').join('') + '</div>' +
+      '<p class="c-note">Les six priorités de l’étude concurrentielle, appliquées au prototype. Tout reste simulé : carte Wallet, SMS, caisse et lecture de la fiche Google.</p></section>' +
+
       '<div class="c-steps"><div><i>1</i><b>Le client scanne</b><p>Un QR en vitrine, en caisse ou sur le ticket. Une page web s’ouvre. Rien à installer, rien à remplir.</p></div>' +
-      '<div><i>2</i><b>Il choisit, ou pas</b><p>Ce qu’il veut recevoir et par quel canal : SMS, e-mail, notification. Une seule coordonnée, seulement si nécessaire.</p></div>' +
+      '<div><i>2</i><b>Un geste, la carte existe</b><p>« Ajouter à mon Wallet ». Ensuite seulement, il choisit d’être prévenu, ou pas. Aucune coordonnée demandée.</p></div>' +
       '<div><i>3</i><b>Le commerçant le voit</b><p>Chaque geste arrive en direct dans Genius. Chaque envoi est filtré par les accords du client.</p></div>' +
       '<div><i>4</i><b>Le lien dure</b><p>Fidélité, tickets, invendus, créneaux libres. Et une seule app, Genius Life, pour ceux qui veulent tout réunir.</p></div></div>' +
 
@@ -3711,8 +4058,8 @@ GC.SEED_REVIEWS = {
       '<label>Abonnement moyen en plus, par mois <b class="mono" id="oArpu"></b><input type="range" id="sArpu" min="9" max="99" step="1" value="39" data-input="sim"></label>' +
       '<p class="c-note">Hypothèses, pas des prévisions. Le parc réel de Genius n’est pas connu : c’est la première question à poser. Chiffre d’affaires HT, pas bénéfice.</p></div>' +
       '<div class="c-res"><div><small>Commerces abonnés</small><b class="mono" id="rN"></b></div><div><small>Revenu mensuel récurrent</small><b class="mono gold" id="rM"></b></div><div><small>Revenu annuel récurrent</small><b class="mono gold" id="rA"></b></div></div></div>' +
-      '<div class="c-tiers"><div><small>Connect</small><b class="mono">19 €</b><span>Fichier clients, fidélité, QR codes, accords</span></div><div class="mid"><small>Growth</small><b class="mono">49 €</b><span>Connect + messages, offres, invendus, réservations, avis</span></div><div><small>Intelligence</small><b class="mono">89 €</b><span>Growth + copilote IA, analyses, automatisations</span></div></div>' +
-      '<p class="c-note">Tarifs HT par mois et par établissement : hypothèses à tester, hors abonnement caisse et hors coût des SMS. Réseaux et marque blanche sur devis.</p></section>' +
+      '<div class="c-tiers"><div><small>Connect</small><b class="mono">0 €</b><span>Inclus avec la caisse : fichier clients, fidélité, QR codes, accords</span></div><div class="mid"><small>Growth</small><b class="mono">49 €</b><span>Connect + messages, offres, invendus, réservations, avis</span></div><div><small>Intelligence</small><b class="mono">89 €</b><span>Growth + copilote IA, analyses, automatisations</span></div></div>' +
+      '<p class="c-note">Tarifs HT par mois et par établissement : hypothèses à tester, hors abonnement caisse et hors coût des SMS. Prix publics, sans engagement, résiliation en un clic. Connect passe de 19 € à 0 € : la fidélité seule est déjà gratuite ou presque chez les concurrents (étude du 9 déc. 2026). Réseaux et marque blanche sur devis.</p></section>' +
 
       '<section><h2>Cinq points à <em>verrouiller</em> avant de chiffrer</h2><div class="c-risks">' + RISKS.map((r, i) => '<div><i class="mono">' + (i + 1) + '</i><b>' + r[0] + '</b><p>' + r[1] + '</p></div>').join('') + '</div>' +
       '<p class="c-note">Non vérifié à ce stade : le code actuel de Genius, ses API, ses contrats et ses chiffres. Les règles CNIL (prospection) et Google (avis) citées dans la démo sont à faire confirmer par un juriste.</p></section>';
