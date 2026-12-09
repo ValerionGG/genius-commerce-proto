@@ -1,0 +1,3612 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Genius Commerce · prototype</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F4EFE6;--card:#FFFDF9;--ink:#15131C;--ink2:#5E586B;--ink3:#8E889A;--line:#E5DDCF;--line2:#D6CCBA;
+  --accent:#F0421F;--accent-d:#C92F10;--mint:#0B8F63;--mint-s:#DDF3E8;--yellow:#FFD23F;--blue:#2F5BEA;--blue-s:#E3EAFE;
+  --gold:#A9690A;--bad:#C0263B;--bad-s:#FBE3E6;--night:#17152A;--night2:#24213D;
+  --f-d:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--f-b:'Figtree','Segoe UI',system-ui,sans-serif;--f-m:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --ph:min(790px,calc(100vh - 150px));--r:16px;--sh:0 1px 0 rgba(21,19,28,.04),0 10px 30px -18px rgba(21,19,28,.35);
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--f-b);color:var(--ink);background:var(--paper);font-size:15px;line-height:1.45;min-height:100vh;
+  background-image:radial-gradient(rgba(21,19,28,.055) 1px,transparent 1px);background-size:18px 18px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;text-align:left}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1,h2,h3,h4{font-family:var(--f-d);font-weight:800;letter-spacing:-.02em;line-height:1.08;text-wrap:balance}
+h3{font-size:20px}h4{font-size:15px;margin:22px 0 10px;font-weight:700}
+h4 small{font:500 12px var(--f-b);color:var(--ink2);letter-spacing:0}
+small{font-size:12px;color:var(--ink2)}
+.mono{font-family:var(--f-m);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.gold{color:var(--gold)}
+s{color:var(--ink3);font-weight:500;margin-left:6px;font-size:.85em}
+
+/* ---------- barre du haut ---------- */
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:16px;padding:10px 20px;background:rgba(244,239,230,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand b{font:800 17px var(--f-d);letter-spacing:-.03em;display:block;line-height:1}
+.brand small{font-size:11px}
+.logo{width:38px;height:38px;border-radius:12px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font:800 24px var(--f-d);padding-bottom:3px;flex:none}
+.logo i{color:var(--accent);font-style:normal}
+.modes{display:flex;background:#E9E1D2;border-radius:999px;padding:4px;gap:2px}
+.modes button{padding:8px 16px;border-radius:999px;font-weight:600;font-size:14px;color:var(--ink2);white-space:nowrap}
+.modes button.on{background:var(--ink);color:#fff}
+.ghost{font-size:13px;font-weight:600;color:var(--ink2);padding:8px 12px;border-radius:999px;border:1px solid var(--line2)}
+.ghost:hover{background:#fff}
+
+/* ---------- scène ---------- */
+.stage{display:grid;gap:24px;padding:18px 20px 40px;max-width:1640px;margin:0 auto}
+.pane{display:none;min-width:0}
+.pane-cap{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.pane-cap b{font:800 13px var(--f-d);text-transform:uppercase;letter-spacing:.08em}
+.pane-cap span{font-size:13px;color:var(--ink2)}
+body[data-mode=duo] .stage{grid-template-columns:400px minmax(0,1fr)}
+body[data-mode=duo] .pane-life,body[data-mode=duo] .pane-pro,body[data-mode=client] .pane-life,body[data-mode=pro] .pane-pro,body[data-mode=concept] .pane-concept{display:block}
+body[data-mode=duo] .guide{display:none}
+body[data-mode=client] .pane-life{display:grid;grid-template-columns:400px 340px;gap:10px 40px;justify-content:center}
+body[data-mode=client] .pane-cap{grid-column:1/-1;justify-content:center}
+body[data-mode=pro] .pro{height:auto;min-height:calc(100vh - 140px)}
+body[data-mode=pro] .p-main{overflow:visible}
+
+.guide{list-style:none;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);align-self:start;box-shadow:var(--sh)}
+.guide li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;font-size:14px;color:var(--ink2);border-top:1px dashed var(--line)}
+.guide .g-title{font:800 16px var(--f-d);color:var(--ink);border:0;padding-top:0}
+.guide i{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;font:700 11px var(--f-m);font-style:normal}
+.guide .ok{color:var(--ink3);text-decoration:line-through}.guide .ok i{background:var(--mint);border-color:var(--mint);color:#fff;text-decoration:none}
+.guide .next{color:var(--ink);font-weight:600}.guide .next i{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ---------- boutons, champs, pastilles ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--accent);color:#fff;font-weight:700;padding:11px 18px;border-radius:12px;min-height:44px;transition:transform .08s,background .15s;white-space:nowrap}
+.btn:hover{background:var(--accent-d)}.btn:active{transform:scale(.97)}
+.btn.sm{padding:7px 12px;min-height:34px;font-size:13px;border-radius:10px}
+.btn.block{width:100%}.btn.big{font-size:17px;padding:15px 26px}
+.btn.ghosty{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line2)}.btn.ghosty:hover{background:#fff}
+.lnk{color:var(--accent-d);font-weight:700;font-size:13px;padding:6px 0}.lnk.mute{color:var(--ink2);font-weight:600;text-decoration:underline}
+.lnk.danger{color:var(--bad);text-decoration:underline}.lnk.center{display:block;text-align:center;width:100%;margin-top:14px}
+.fld{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:12px}
+.fld input,.fld select,.fld textarea{display:block;width:100%;margin-top:5px;padding:12px 13px;border:1.5px solid var(--line2);border-radius:12px;background:#fff;font-size:16px;font-weight:500;color:var(--ink);resize:vertical}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--ink);outline:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;margin:10px -16px 14px;padding:0 16px 4px;scrollbar-width:none}
+.chip{padding:9px 13px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line2);font-weight:600;font-size:14px;white-space:nowrap;min-height:40px}
+.chip.on{background:var(--ink);color:#fff;box-shadow:none}.chip.hint:not(.on){box-shadow:inset 0 0 0 2px var(--mint)}
+.chip i{font-style:normal;opacity:.6;font-size:12px}
+.tag{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:4px 9px;border-radius:999px;background:#EDE5D6;color:var(--ink2)}
+.pill{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--mint-s);color:#065F43;margin:1px 3px 1px 0;white-space:nowrap}
+.pill.off{background:#EEE8DC;color:var(--ink2)}.pill.bad{background:var(--bad-s);color:var(--bad)}
+.kind{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.k-green{background:var(--mint);color:#fff}.k-yellow{background:var(--yellow);color:#3B2F00}.k-blue{background:var(--blue);color:#fff}.k-ink{background:var(--ink);color:#fff}
+.empty{color:var(--ink2);font-size:14px;padding:16px;border:1.5px dashed var(--line2);border-radius:12px;text-align:center}
+.hint{color:var(--ink2);font-size:13px;margin:4px 0 14px}
+.badge{background:var(--accent);color:#fff;font:700 11px var(--f-m);border-radius:999px;min-width:18px;height:18px;display:inline-grid;place-items:center;padding:0 5px}
+.av{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;flex:none}
+.av.big{width:68px;height:68px;font-size:34px;border-radius:22px;box-shadow:0 0 0 4px #fff}
+
+/* ---------- téléphone ---------- */
+.phone{width:400px;max-width:100%;height:var(--ph);background:var(--ink);border-radius:48px;padding:11px;position:relative;box-shadow:0 30px 60px -30px rgba(21,19,28,.6),inset 0 0 0 2px #3a3648}
+.notch{position:absolute;top:20px;left:50%;transform:translateX(-50%);width:92px;height:24px;border-radius:14px;background:var(--ink);z-index:6}
+.screen{height:100%;background:var(--paper);border-radius:38px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.l-status{display:flex;justify-content:space-between;align-items:center;padding:13px 24px 6px;font-size:11.5px;font-weight:700;flex:none}
+.l-status span:nth-child(2){display:none;color:var(--ink3);font-weight:600;font-size:10.5px}
+.url{margin:16px 14px 6px;padding:8px 12px;background:#E9E1D2;border-radius:12px;font:500 12.5px var(--f-m);color:var(--ink2);display:flex;gap:6px;flex:none}
+.l-body{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-top:14px}
+.url+.l-body{padding-top:0}
+.pad{padding:8px 16px 24px}
+.l-tabs{display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 8px 12px;flex:none}
+.l-tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:600;color:var(--ink3);padding:6px 2px;border-radius:12px;position:relative;min-height:48px}
+.l-tabs button i{font-style:normal;font-size:19px;filter:grayscale(1);opacity:.6}
+.l-tabs button.on{color:var(--ink)}.l-tabs button.on i{filter:none;opacity:1}
+.l-tabs .badge{position:absolute;top:2px;left:55%}
+.l-tabs .install{background:var(--ink);color:#fff;flex:1.3}.l-tabs .install i{filter:none;opacity:1}
+
+.scan .cam{background:var(--night);color:#fff;margin:6px 14px 0;border-radius:24px;padding:26px 0 18px;text-align:center;font-size:13px}
+.frame{width:150px;height:150px;margin:0 auto 14px;position:relative;overflow:hidden}
+.frame i{position:absolute;width:30px;height:30px;border:4px solid #fff}
+.frame i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0;border-radius:12px 0 0 0}.frame i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;border-radius:0 12px 0 0}
+.frame i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0;border-radius:0 0 0 12px}.frame i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0;border-radius:0 0 12px 0}
+.laser{position:absolute;left:12px;right:12px;height:2px;background:var(--accent);box-shadow:0 0 12px 2px var(--accent);animation:laser 2.2s ease-in-out infinite}
+@keyframes laser{0%,100%{top:14%}50%{top:86%}}
+.scan-list{display:grid;gap:8px}
+.scan-list button,.shop-row{display:flex;align-items:center;gap:12px;width:100%;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;min-height:64px}
+.scan-list span:not(.av),.shop-row span:not(.av){flex:1;min-width:0}.scan-list b,.shop-row b{display:block;font-weight:700}
+.scan-list em{font-style:normal;font-weight:700;font-size:12.5px;color:#fff;background:var(--ink);padding:7px 11px;border-radius:999px}
+.shop-row{margin-bottom:8px}.shop-row em{font-style:normal;color:var(--ink3);font-weight:700;font-size:13px}
+.shop-row .has{color:var(--mint);font-weight:700;display:block}
+.dot{font:700 10px var(--f-b);font-style:normal;background:var(--mint-s);color:#065F43;padding:2px 7px;border-radius:999px;vertical-align:middle}
+
+.shop-hero{background:var(--c);color:#fff;padding:22px 18px 20px;position:relative;border-radius:0 0 28px 28px}
+.url+.l-body .shop-hero{border-radius:22px;margin:0 10px}
+.shop-hero h2{font-size:27px;margin-top:12px}.shop-hero p{opacity:.92;font-weight:500}.shop-hero small{color:#fff;opacity:.75}
+.back{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:24px;display:grid;place-items:center;line-height:1;padding-bottom:3px}
+.back.dark{position:static;background:#E9E1D2;color:var(--ink)}
+.row-h{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.join{background:var(--card);border:2px solid var(--ink);border-radius:20px;padding:16px;margin-top:14px;box-shadow:4px 4px 0 var(--ink)}
+.join b{font:800 18px var(--f-d);letter-spacing:-.02em}.join p{font-size:14px;color:var(--ink2);margin:4px 0 12px}
+.join small{display:block;text-align:center;margin-top:10px}
+.pref-row{display:flex;justify-content:space-between;gap:10px;width:100%;padding:11px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:13px;font-weight:600;margin-top:8px;align-items:center}
+.pref-row em{font-style:normal;color:var(--accent-d);font-weight:700;flex:none}
+
+.loy{background:var(--c);color:#fff;border-radius:20px;padding:16px;margin-top:14px;display:block;width:100%;background-image:radial-gradient(circle at 100% 0,rgba(255,255,255,.22),transparent 55%)}
+.loy-h{display:flex;justify-content:space-between;font-weight:700;margin-bottom:12px}.loy small{color:#fff;opacity:.8}
+.stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.stamps i{aspect-ratio:1;border-radius:50%;border:2px dashed rgba(255,255,255,.55);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px}
+.stamps i.on{background:#fff;color:var(--c);border-style:solid;border-color:#fff}
+.loy p{margin-top:10px;font-size:13px}.loy p b{font-size:17px}
+.loy .bar{height:10px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}.loy .bar i{display:block;height:100%;background:#fff;border-radius:99px}
+.loy .rew{display:block;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.4)}
+
+.offer{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;width:216px;flex:none;display:flex;flex-direction:column}
+.offer.wide{width:auto;flex-direction:row;margin-bottom:10px}
+.o-top{height:74px;position:relative;display:grid;place-items:center}.offer.wide .o-top{width:86px;height:auto;flex:none}
+.o-top .kind{position:absolute;top:8px;left:8px}.offer.wide .o-top .kind{position:absolute;top:auto;bottom:8px;left:50%;transform:translateX(-50%);font-size:9.5px;padding:2px 6px}
+.o-ico{font-size:34px}.offer.wide .o-ico{margin-bottom:16px}
+.o-body{padding:10px 12px 12px;flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.o-body b{font-weight:700;line-height:1.25}.o-body em{font-style:normal;font-size:11.5px;color:var(--ink3)}
+.o-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px;gap:6px}
+.price{font:700 16px var(--f-m);color:var(--gold);white-space:nowrap}.price s{font-size:11px;margin-left:4px}
+.hscroll{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:0 16px 6px;scrollbar-width:none}
+.news{background:var(--card);border-left:3px solid var(--ink);padding:10px 12px;border-radius:0 12px 12px 0;font-size:14px;margin-bottom:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 10px;text-align:center;font-size:20px;min-height:76px}
+.tile b{display:block;font-size:13px;margin-top:2px}
+.powered{text-align:center;font-size:11.5px;color:var(--ink3);margin-top:20px}
+.res{display:flex;gap:10px;align-items:center;background:#FFF6D6;border:1.5px dashed #D9B21C;border-radius:16px;padding:12px;margin-bottom:8px}
+.res.done{background:var(--mint-s);border-color:#7CCBAA}
+.res div{flex:1;min-width:0}.res b{display:block;font-weight:700}.res span{font-size:12.5px;color:var(--ink2)}
+.code{background:var(--ink);color:#fff;border-radius:12px;padding:6px 10px;font:700 16px var(--f-m);text-align:center;letter-spacing:.06em}
+.code small{display:block;color:#fff;opacity:.6;font:600 9px var(--f-b);letter-spacing:.1em;text-transform:uppercase}
+
+.hello{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.hello small{font:800 12px var(--f-d);letter-spacing:.02em;color:var(--accent-d)}.hello h3{font-size:24px}
+.bell{width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:18px;display:grid;place-items:center;position:relative}
+.bell i{position:absolute;top:-3px;right:-3px;background:var(--accent);color:#fff;font:700 11px var(--f-m);font-style:normal;min-width:19px;height:19px;border-radius:99px;display:grid;place-items:center}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats3 div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center}
+.stats3 b{display:block;font-size:17px;white-space:nowrap}.stats3 small{font-size:11px}
+.ticket{background:#fff;padding:12px 14px;margin-bottom:10px;position:relative;filter:drop-shadow(0 2px 4px rgba(21,19,28,.12));
+  -webkit-mask:radial-gradient(6px at 6px 100%,#0000 98%,#000) -6px 0/12px 100%;mask:radial-gradient(6px at 6px 100%,#0000 98%,#000) -6px 0/12px 100%;padding-bottom:18px}
+.ticket div{display:flex;justify-content:space-between;font-weight:700}.ticket small{display:block}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:10px}
+.msg.sms{border-left:4px solid var(--mint)}.msg.email{border-left:4px solid var(--blue)}.msg.app{border-left:4px solid var(--accent)}
+.msg-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:8px}.ch{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2)}
+.msg p{font-size:14px;color:var(--ink2);margin-top:2px}.msg-f{display:flex;justify-content:space-between;align-items:center;margin-top:6px}.msg-f em{font-size:11.5px;color:var(--ink3)}
+
+.l-veil{position:absolute;inset:0;background:rgba(21,19,28,.45);z-index:8;animation:fade .2s}
+.l-sheet{position:absolute;left:0;right:0;bottom:0;z-index:9;background:var(--paper);border-radius:28px 28px 0 0;padding:10px 18px 22px;max-height:88%;overflow-y:auto;animation:up .28s cubic-bezier(.2,.9,.3,1)}
+.grab{display:block;width:40px;height:4px;border-radius:9px;background:var(--line2);margin:0 auto 14px}
+.l-sheet h3{margin-bottom:6px}.l-sheet>p{color:var(--ink2);font-size:14px}
+.step{display:flex;align-items:center;gap:8px;font-weight:700;margin:16px 0 9px;color:var(--ink)!important;flex-wrap:wrap}
+.step i{width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font:700 12px var(--f-m);font-style:normal;display:grid;place-items:center;flex:none}
+.step small{font-weight:500}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-bottom:12px}
+.seg button{background:#fff;box-shadow:inset 0 0 0 1.5px var(--line2);border-radius:14px;padding:10px 4px;text-align:center;font-size:18px;min-height:64px}
+.seg button span{display:block;font-size:11.5px;font-weight:700;line-height:1.15;margin-top:2px}
+.seg button.on{background:var(--ink);color:#fff;box-shadow:none}
+.legal{font-size:12px!important;color:var(--ink3)!important;text-align:center;margin-top:10px}
+.err{color:var(--bad)!important;font-weight:600;font-size:13px!important;margin-bottom:10px}
+.pickup{display:flex;gap:14px;align-items:center;background:#fff;border-radius:18px;padding:14px;margin:14px 0}
+.pickup b{display:block;font-size:30px;letter-spacing:.08em}.pickup span{font-size:13px;color:var(--ink2)}
+.qr{display:block;border-radius:8px}
+.stars{display:flex;justify-content:center;gap:6px;margin:14px 0}
+.stars button{font-size:36px;color:var(--line2);line-height:1;padding:2px}.stars button.on{color:#F5A400}
+@keyframes up{from{transform:translateY(100%)}}@keyframes fade{from{opacity:0}}
+
+/* ---------- espace commerçant ---------- */
+.pro{display:grid;grid-template-columns:208px minmax(0,1fr);height:var(--ph);background:var(--card);border:1px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:var(--sh)}
+.p-side{background:var(--night);color:#fff;padding:14px 10px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+.p-shop{display:flex;align-items:center;gap:8px;background:var(--night2);border-radius:14px;padding:8px}
+.p-shop .av{width:36px;height:36px;font-size:18px;border-radius:11px;background:var(--s)}
+.p-shop select{flex:1;min-width:0;background:transparent;border:0;color:#fff;font-weight:700;font-size:14px;padding:6px 0}
+.p-shop option{color:#15131C}
+.p-side nav{display:grid;gap:2px}
+.p-side nav button{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:11px;color:#B9B4CC;font-weight:600;font-size:14px;min-height:40px}
+.p-side nav button i{font-style:normal;width:20px;text-align:center;font-size:15px}
+.p-side nav button:hover{background:var(--night2);color:#fff}
+.p-side nav button.on{background:#fff;color:var(--ink)}
+.p-side nav .badge{margin-left:auto}
+.p-foot{margin-top:auto;font:800 14px var(--f-d);padding:8px 10px;color:#fff}.p-foot small{color:#8F8AA6;font-family:var(--f-b);font-weight:500}
+.p-main{overflow-y:auto;padding:20px 22px 30px;min-width:0;background:#FAF6EE}
+.p-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.p-head h2{font-size:30px}.p-head small{font-weight:700;text-transform:uppercase;letter-spacing:.07em;font-size:11px}
+.lead{color:var(--ink2);max-width:70ch;margin-bottom:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;min-width:0}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.card-h h3{font-size:18px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}.kpis.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px}
+.kpi small{font-weight:600}.kpi b{display:block;font-size:26px;margin:2px 0;white-space:nowrap}.kpi span{font-size:12px;color:var(--ink2)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+.ai{background:var(--night);color:#fff;border-color:var(--night)}.ai .tag{background:var(--night2);color:#C9C4E0}
+.brief{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--night2)}
+.brief>i{font-style:normal;font-size:20px;width:40px;height:40px;border-radius:12px;background:var(--night2);display:grid;place-items:center;flex:none}
+.brief div{flex:1;min-width:0}.brief b{display:block;line-height:1.25}.brief p{font-size:13px;color:#B9B4CC}
+.ai .btn.ghosty{color:#fff;box-shadow:inset 0 0 0 1.5px #4A4670}.ai .btn.ghosty:hover{background:var(--night2)}
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:130px;align-items:end}
+.bars div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:6px}
+.bars i{width:100%;background:var(--ink);border-radius:8px 8px 3px 3px;display:block}.bars .weak i{background:var(--accent)}
+.bars span{font-size:11.5px;font-weight:600;color:var(--ink2)}.bars .weak span{color:var(--accent-d)}
+.live{font-size:12px;font-weight:700;color:var(--accent-d);animation:blink 1.6s infinite}@keyframes blink{50%{opacity:.35}}
+.ev{display:flex;gap:10px;align-items:center;padding:9px 8px;border-top:1px solid var(--line);border-radius:10px}
+.ev>i{font-style:normal;width:34px;height:34px;border-radius:10px;background:#F1EADC;display:grid;place-items:center;flex:none}
+.ev div{flex:1;min-width:0}.ev b{display:block;font-size:14px;line-height:1.25}.ev small{display:block}
+.ev time{font-size:11.5px;color:var(--ink3)}
+.ev.ok>i{background:var(--mint-s)}.ev.gold>i{background:#FFF0C2}.ev.bad>i{background:var(--bad-s)}.ev.bad b{color:var(--bad)}
+.ev.fresh,.rev.fresh{animation:pop 1.6s ease-out}
+@keyframes pop{0%{background:#FFE3A6;transform:translateX(14px);opacity:0}18%{transform:none;opacity:1}100%{background:transparent}}
+.foot{font-size:12px;color:var(--ink3);margin-top:10px}
+.note{background:#FFF6D6;border:1px solid #EBD27A;border-radius:14px;padding:12px 14px;font-size:13.5px;color:#4A3D05;margin-bottom:14px}
+.qr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-bottom:14px}
+.qr-card{display:flex;gap:14px;align-items:center;margin:0}.qr-box{padding:6px;border:1px solid var(--line);border-radius:14px;flex:none}
+.qr-card b{display:block;margin:6px 0 2px;line-height:1.25}.qr-card small{display:block;margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row.end{justify-content:flex-end;margin-top:16px}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);padding:6px 8px;font-weight:700}
+.tbl td{padding:9px 8px;border-top:1px solid var(--line);vertical-align:middle}.tbl td small{display:block}
+.tbl tr.me td{background:#FFF6D6}
+.card:has(.tbl){overflow-x:auto}
+.bk{display:flex;gap:12px;align-items:center;padding:12px 4px;border-top:1px solid var(--line)}.bk div{flex:1;min-width:0}.bk b{display:block}
+.bk .code{font-size:15px;padding:8px 10px}.okk{color:var(--mint);font-weight:700;font-size:13px}
+.camp{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.camp b{display:block}
+.rule{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.rule small{display:block;font:700 10px var(--f-m);letter-spacing:.08em;color:var(--ink3)}.rule b{display:block;margin-bottom:4px;line-height:1.25}.rule span{font-size:14px;color:var(--ink2)}
+.rule-a{display:flex;flex-direction:column;gap:8px;align-items:flex-end;flex:none}
+.switch{width:46px;height:28px;border-radius:99px;background:var(--line2);position:relative;transition:background .2s;flex:none}
+.switch i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.switch.on{background:var(--mint)}.switch.on i{transform:translateX(18px)}
+.fstep{display:flex;gap:12px;align-items:center;padding:10px;border-radius:12px;margin-bottom:6px;border:1.5px solid var(--line);transition:all .3s}
+.fstep i{font-style:normal;font-size:20px;width:38px;height:38px;border-radius:11px;background:#F1EADC;display:grid;place-items:center;flex:none}
+.fstep b{display:block}.fstep.todo{opacity:.4}.fstep.done{border-color:#7CCBAA;background:var(--mint-s)}.fstep.now{border-color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.rev{padding:10px 6px;border-top:1px solid var(--line);border-radius:10px}.rev div{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.st{color:#F5A400;letter-spacing:1px}.st i{color:var(--line2);font-style:normal}.rev p{font-size:14px;color:var(--ink2)}
+.rules{list-style:none;padding:0;display:grid;gap:8px;font-size:14px}
+.aud{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.aud>div{display:flex;gap:10px;align-items:center;border-radius:14px;padding:12px}.aud b{font-size:26px}
+.aud span{font-size:13px;font-weight:600;line-height:1.25}.aud small{display:block;font-weight:500;margin-top:2px}
+.aud-ok{background:var(--mint-s)}.aud-no{background:#EEE8DC}
+
+/* ---------- fenêtre ---------- */
+#sheet{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:16px}#sheet.open{display:grid}
+.veil{position:absolute;inset:0;background:rgba(21,19,28,.5);animation:fade .2s}
+.modal{position:relative;background:var(--paper);border-radius:24px;padding:22px;width:min(560px,100%);max-height:92vh;overflow-y:auto;animation:fade .2s;box-shadow:0 40px 80px -30px rgba(0,0,0,.5)}
+.modal h3{margin-bottom:14px;font-size:22px}
+.f-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.f-grid .wide{grid-column:1/-1}
+#toasts{position:fixed;bottom:18px;left:0;right:0;z-index:60;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 12px}
+.toast{background:var(--ink);color:#fff;padding:11px 16px;border-radius:14px;font-weight:600;font-size:14px;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);animation:up .25s;transition:opacity .4s,transform .4s;max-width:480px}
+.toast.t-life{border-left:4px solid var(--accent)}.toast.t-pro{border-left:4px solid var(--yellow)}.toast.bye{opacity:0;transform:translateY(8px)}
+
+/* ---------- page concept ---------- */
+.pane-concept{max-width:1080px;margin:0 auto;width:100%}
+.pane-concept section{margin-top:56px}
+.pane-concept h2{font-size:clamp(26px,3.6vw,40px);margin-bottom:20px}
+.pane-concept em{font-style:normal;color:var(--accent)}.pane-concept em.gold{color:var(--gold)}
+.c-hero{background:var(--night);color:#fff;border-radius:32px;padding:clamp(28px,6vw,64px);background-image:radial-gradient(circle at 90% 10%,rgba(240,66,31,.5),transparent 45%)}
+.c-hero .tag{background:var(--night2);color:#C9C4E0}
+.c-hero h1{font-size:clamp(34px,6vw,68px);margin:18px 0 16px}.c-hero h1 em{color:var(--yellow)}
+.c-hero p{font-size:clamp(16px,1.6vw,19px);max-width:60ch;color:#D8D4EA;margin-bottom:26px}
+.c-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.c-steps div,.c-risks div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.c-steps i,.c-risks i{font-style:normal;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;font:700 14px var(--f-m);margin-bottom:10px}
+.c-steps b,.c-risks b{font:800 18px var(--f-d);letter-spacing:-.02em;display:block;margin-bottom:4px}.c-steps p,.c-risks p{font-size:14px;color:var(--ink2)}
+.c-merge{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.c-merge span{padding:10px 16px;border-radius:999px;background:var(--card);border:1.5px dashed var(--line2);font-weight:600}
+.c-merge b{padding:12px 20px;border-radius:999px;background:var(--ink);color:#fff;font:800 18px var(--f-d)}
+.c-note{font-size:13.5px;color:var(--ink2);margin-top:14px;max-width:80ch}
+.c-trades{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.c-trades div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.c-trades i{font-style:normal;font-size:26px}.c-trades b{display:block;font-weight:700;margin-top:4px}
+.c-trades small{display:block;color:var(--bad);font-weight:600;margin:2px 0 8px}
+.c-trades span{display:block;font-size:13px;font-weight:600;color:#065F43;background:var(--mint-s);border-radius:10px;padding:6px 8px}
+.c-mods{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.c-mods div{border-radius:16px;padding:14px;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--p)}
+.c-mods b{display:block;font:800 19px var(--f-d)}.c-mods span{font-size:13px;color:var(--ink2)}.c-mods small{font-weight:700;color:var(--p)}
+.ph1{--p:#F0421F}.ph2{--p:#2F5BEA}.ph3{--p:#6D4AA3}.ph4{--p:#0B8F63}
+.c-road{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:22px;border-radius:20px;overflow:hidden;border:1px solid var(--line)}
+.c-road div{padding:18px;background:var(--card);border-top:6px solid var(--p);border-left:1px solid var(--line)}
+.c-road i{font-style:normal;color:var(--p);font-size:13px}.c-road b{display:block;font:800 22px var(--f-d)}.c-road small{font-weight:700}.c-road p{font-size:13.5px;color:var(--ink2);margin-top:6px}
+.c-sim{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+.c-sliders{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+.c-sliders label{display:block;font-weight:600;margin-bottom:18px}.c-sliders label b{float:right;font-size:17px}
+.c-sliders input{width:100%;margin-top:10px;accent-color:var(--accent);height:28px}
+.c-res{background:var(--night);color:#fff;border-radius:22px;padding:22px;display:grid;gap:14px;align-content:center}
+.c-res small{color:#B9B4CC;font-weight:600}.c-res b{display:block;font-size:clamp(26px,3.4vw,40px);line-height:1.1}.c-res .gold{color:var(--yellow)}
+.c-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.c-tiers div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}.c-tiers .mid{border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.c-tiers small{font-weight:800;text-transform:uppercase;letter-spacing:.07em}.c-tiers b{display:block;font-size:32px;color:var(--gold)}.c-tiers span{font-size:13.5px;color:var(--ink2)}
+.c-risks{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.c-risks i{background:var(--ink)}
+
+/* ---------- petits écrans ---------- */
+@media (max-width:1280px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}body[data-mode=duo] .cols{grid-template-columns:1fr}.pro{grid-template-columns:64px minmax(0,1fr)}
+  body[data-mode=duo] .p-side nav span,body[data-mode=duo] .p-foot,body[data-mode=duo] .p-shop select{display:none}body[data-mode=duo] .p-side nav button{justify-content:center;position:relative}
+  body[data-mode=duo] .p-side nav .badge{position:absolute;top:2px;right:2px}body[data-mode=duo] .p-shop{justify-content:center;position:relative}
+  body[data-mode=duo] .p-shop select{display:block;position:absolute;inset:0;opacity:0;width:100%}
+  body[data-mode=pro] .pro{grid-template-columns:208px minmax(0,1fr)}}
+@media (max-width:979px){
+  :root{--ph:calc(100dvh - 128px)}
+  .top{flex-wrap:wrap;padding:8px 12px;gap:8px}.ghost{display:none}.brand{margin-right:0}
+  .modes{order:3;width:100%;overflow-x:auto}.modes button{flex:1;text-align:center;padding:8px 10px}.modes button[data-mode=duo]{display:none}
+  .stage{padding:10px 10px 30px}
+  body[data-mode=client] .pane-life{display:block}.pane-cap{display:none}.guide{margin-top:14px}
+  .phone{width:100%;border-radius:30px;padding:6px}.screen{border-radius:25px}.notch{display:none}.l-status span:nth-child(2){display:inline}
+  body[data-mode=pro] .pro,.pro{display:block;height:auto;border-radius:20px}
+  .p-side{flex-direction:row;align-items:center;padding:8px;overflow-x:auto;gap:8px}
+  .p-side nav{display:flex}.p-side nav button{white-space:nowrap;padding:8px 10px}.p-foot{display:none}.p-shop{flex:none;width:150px}
+  .p-main{padding:14px 12px 20px;overflow:visible}.p-head h2{font-size:24px}.p-head .btn{padding:9px 12px;font-size:13px}
+  .cols,.kpis.three,.c-sim{grid-template-columns:1fr}.aud{grid-template-columns:1fr}
+  .c-steps,.c-mods,.c-road{grid-template-columns:1fr 1fr}.c-trades{grid-template-columns:1fr 1fr}.c-risks,.c-tiers{grid-template-columns:1fr}
+  .brief{flex-wrap:wrap}.brief .btn{margin-left:52px}.rule{flex-direction:column;align-items:stretch}.rule-a{flex-direction:row;justify-content:space-between;align-items:center}
+  .bk{flex-wrap:wrap}.f-grid{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-mode="duo">
+<header class="top">
+  <div class="brand"><span class="logo">g<i>.</i></span><div><b>genius commerce</b><small>Prototype non officiel · données fictives</small></div></div>
+  <nav class="modes" id="modes">
+    <button data-mode="duo"><span>Démo en direct</span></button>
+    <button data-mode="client"><span>Client</span></button>
+    <button data-mode="pro"><span>Commerçant</span></button>
+    <button data-mode="concept"><span>Concept</span></button>
+  </nav>
+  <button class="ghost" id="reset" title="Remettre la démo à zéro">↺ Réinitialiser</button>
+</header>
+
+<main class="stage">
+  <section class="pane pane-life" id="paneLife">
+    <div class="pane-cap"><b>Côté client</b><span id="lifeCap"></span></div>
+    <div class="phone"><div class="notch"></div><div class="screen" id="life"></div></div>
+    <ol class="guide" id="guide"></ol>
+  </section>
+  <section class="pane pane-pro" id="panePro">
+    <div class="pane-cap"><b>Côté commerçant</b><span>Chaque geste du client arrive ici, en direct</span></div>
+    <div class="pro" id="pro"></div>
+  </section>
+  <section class="pane pane-concept" id="concept"></section>
+</main>
+<div id="sheet"></div>
+<div id="toasts"></div>
+
+<script>
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+</script>
+<script>
+/* Genius Commerce · données de démonstration. Tout est fictif. */
+window.GC = window.GC || {};
+
+GC.TOPICS = {
+  antigaspi: { label: 'Paniers anti-gaspi', short: 'Anti-gaspi', ico: '🌱' },
+  promo:     { label: 'Promotions',          short: 'Promo',      ico: '⚡' },
+  news:      { label: 'Nouveautés',          short: 'Nouveautés', ico: '✨' },
+  dispo:     { label: 'Créneaux de dernière minute', short: 'Créneaux', ico: '🕓' },
+  vip:       { label: 'Ventes privées',      short: 'Ventes privées', ico: '🎟️' }
+};
+
+GC.KINDS = {
+  antigaspi: { label: 'Anti-gaspi',     topic: 'antigaspi', cls: 'k-green'  },
+  flash:     { label: 'Offre flash',    topic: 'promo',     cls: 'k-yellow' },
+  slot:      { label: 'Créneau libre',  topic: 'dispo',     cls: 'k-blue'   },
+  vip:       { label: 'Vente privée',   topic: 'vip',       cls: 'k-ink'    }
+};
+
+GC.CHANNELS = {
+  email: { label: 'E-mail', ico: '✉️', ph: 'vous@exemple.fr', type: 'email' },
+  sms:   { label: 'SMS',    ico: '💬', ph: '06 12 34 56 78', type: 'tel' },
+  app:   { label: 'Notification Genius Life', ico: '🔔' },
+  none:  { label: 'Je regarde moi-même', ico: '👀' }
+};
+
+GC.QR_TYPES = [
+  { id: 'store',   name: 'Vitrine',   desc: 'Découvrir et suivre le commerce', where: 'Vitrine, comptoir, carte de visite' },
+  { id: 'loyalty', name: 'Caisse',    desc: 'Rejoindre la fidélité', where: 'À côté du terminal de paiement' },
+  { id: 'save',    name: 'Anti-gaspi', desc: 'S’abonner aux paniers du soir', where: 'Porte, sac, emballage' },
+  { id: 'booking', name: 'Réservation', desc: 'Prendre un créneau ou la liste d’attente', where: 'Vitrine, devis, facture' },
+  { id: 'feedback', name: 'Avis',     desc: 'Donner son avis après achat', where: 'Ticket, table, sac' },
+  { id: 'ticket',  name: 'Ticket',    desc: 'Retrouver son achat et sa garantie', where: 'Imprimé sur chaque ticket (code unique)' }
+];
+
+GC.MERCHANTS = [
+  { id: 'miette', name: 'Maison Miette', type: 'Boulangerie', cat: 'Alimentaire', ico: '🥖', color: '#C2410C', soft: '#FFE9DC',
+    tagline: 'Votre boulangerie de quartier', city: 'Nice · Libération',
+    loyalty: { mode: 'stamps', goal: 10, reward: 'Une viennoiserie offerte' },
+    surplus: { n: 22, what: 'produits frais', kind: 'antigaspi', title: 'Panier gourmand de fin de journée', price: 4.9, was: 15, qty: 8 },
+    week: [62, 48, 71, 66, 88, 97, 54], base: { ca: 1486, fid: 1824 },
+    news: ['Nouveau : pain au levain de seigle, tous les jeudis.', 'Galettes des rois : commandes ouvertes.'] },
+  { id: 'cafe', name: 'Café Central', type: 'Café · restaurant', cat: 'Restauration', ico: '☕', color: '#7C4A2D', soft: '#F3E4D7',
+    tagline: 'Le café où l’on a ses habitudes', city: 'Nice · Jean-Médecin',
+    loyalty: { mode: 'stamps', goal: 8, reward: 'Un café offert' },
+    surplus: { n: 14, what: 'tables libres entre 14 h et 17 h', kind: 'flash', title: 'Pause café + pâtisserie', price: 5.5, was: 8, qty: 14 },
+    week: [70, 41, 58, 63, 90, 99, 76], base: { ca: 2140, fid: 960 },
+    news: ['Brunch du dimanche : la carte d’hiver est arrivée.'] },
+  { id: 'coiffure', name: 'Atelier Coiffure', type: 'Coiffeur', cat: 'Beauté', ico: '✂️', color: '#6D4AA3', soft: '#ECE4F8',
+    tagline: 'Coupe, couleur, soin', city: 'Nice · Carré d’Or',
+    loyalty: { mode: 'points', goal: 500, reward: 'Un soin profond offert' },
+    surplus: { n: 2, what: 'créneaux annulés aujourd’hui', kind: 'slot', title: 'Coupe + brushing à 16 h 30', price: 36, was: 45, qty: 2 },
+    week: [0, 55, 68, 72, 91, 100, 0], base: { ca: 940, fid: 610 },
+    news: ['Nous accueillons Inès, coloriste, à partir de lundi.'] },
+  { id: 'urban', name: 'Urban Store', type: 'Prêt-à-porter', cat: 'Mode', ico: '👟', color: '#1E3A8A', soft: '#E1E8FA',
+    tagline: 'Sneakers et streetwear', city: 'Nice · Vieille ville',
+    loyalty: { mode: 'points', goal: 1000, reward: '15 € sur votre prochain achat' },
+    surplus: { n: 32, what: 'articles sans vente depuis 90 jours', kind: 'vip', title: 'Vente privée ancienne collection', price: 49, was: 89, qty: 32 },
+    week: [38, 44, 52, 49, 74, 100, 61], base: { ca: 3260, fid: 1410 },
+    news: ['La collection printemps arrive vendredi.'] },
+  { id: 'fleurs', name: 'La Maison des Fleurs', type: 'Fleuriste', cat: 'Maison', ico: '💐', color: '#BE185D', soft: '#FCE1EC',
+    tagline: 'Bouquets de saison', city: 'Nice · Port',
+    loyalty: { mode: 'stamps', goal: 6, reward: 'Un bouquet du jour offert' },
+    surplus: { n: 9, what: 'bouquets à vendre avant la fermeture', kind: 'antigaspi', title: 'Bouquet surprise du soir', price: 9, was: 22, qty: 9 },
+    week: [45, 39, 50, 58, 82, 100, 70], base: { ca: 780, fid: 430 },
+    news: ['Atelier couronnes de Noël samedi à 15 h.'] },
+  { id: 'garage', name: 'Garage du Port', type: 'Garage', cat: 'Services', ico: '🔧', color: '#334155', soft: '#E3E8EE',
+    tagline: 'Entretien toutes marques', city: 'Nice · Riquier',
+    loyalty: { mode: 'points', goal: 800, reward: 'Un contrôle des niveaux offert' },
+    surplus: { n: 3, what: 'créneaux atelier libres demain', kind: 'slot', title: 'Vidange demain 9 h', price: 79, was: 99, qty: 3 },
+    week: [80, 85, 77, 90, 100, 30, 0], base: { ca: 2890, fid: 520 },
+    news: ['Pensez aux pneus hiver avant de monter en station.'] }
+];
+
+/* Offres déjà en ligne au démarrage */
+GC.SEED_OFFERS = [
+  { id: 'o1', mid: 'miette',   kind: 'antigaspi', title: 'Panier gourmand de fin de journée', price: 4.9, was: 15, qty: 6, until: '19 h 30' },
+  { id: 'o2', mid: 'cafe',     kind: 'flash',     title: 'Pause café + pâtisserie', price: 5.5, was: 8, qty: 12, until: '17 h' },
+  { id: 'o3', mid: 'coiffure', kind: 'slot',      title: 'Coupe + brushing à 16 h 30', price: 36, was: 45, qty: 1, until: '16 h 30' },
+  { id: 'o4', mid: 'urban',    kind: 'vip',       title: 'Vente privée ancienne collection', price: 49, was: 89, qty: 20, until: 'vendredi' },
+  { id: 'o5', mid: 'fleurs',   kind: 'antigaspi', title: 'Bouquet surprise du soir', price: 9, was: 22, qty: 4, until: '19 h' }
+];
+
+GC.AUTOMATIONS = [
+  { id: 'a1', on: true,  when: 'Tous les jours à 18 h, s’il reste des invendus', then: 'Préparer une offre anti-gaspi et prévenir les abonnés', runnable: true },
+  { id: 'a2', on: true,  when: 'Un client n’est pas revenu depuis 45 jours', then: 'Lui envoyer un avantage de retour (s’il a dit oui aux promotions)' },
+  { id: 'a3', on: true,  when: 'Un rendez-vous est annulé', then: 'Prévenir la liste d’attente' },
+  { id: 'a4', on: false, when: 'Un produit revient en stock', then: 'Prévenir les clients qui l’attendaient' },
+  { id: 'a5', on: false, when: 'Dixième visite', then: 'Débloquer la récompense et le dire au client' }
+];
+
+/* Générateur pseudo-aléatoire à graine : la démo est identique à chaque ouverture */
+GC.rng = function (seed) {
+  let s = 0; for (const c of String(seed)) s = (s * 31 + c.charCodeAt(0)) >>> 0;
+  return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+};
+
+GC.FIRST = ['Sarah', 'Karim', 'Léa', 'Thomas', 'Inès', 'Hugo', 'Camille', 'Yanis', 'Chloé', 'Mehdi', 'Julie', 'Antoine', 'Nora', 'Lucas', 'Emma', 'Sofiane', 'Manon', 'Paul', 'Lina', 'Maxime', 'Clara', 'Rayan', 'Zoé', 'Adrien'];
+GC.LAST = ['M.', 'B.', 'D.', 'L.', 'R.', 'G.', 'P.', 'T.', 'A.', 'C.', 'F.', 'H.'];
+
+/* Fichier clients fictif d’un commerce */
+GC.makeCustomers = function (m) {
+  const r = GC.rng(m.id), out = [], topics = Object.keys(GC.TOPICS);
+  for (let i = 0; i < 48; i++) {
+    const visits = 1 + Math.floor(r() * r() * 40);
+    const last = Math.floor(r() * r() * 120);
+    const ch = r() < .18 ? 'none' : r() < .55 ? 'sms' : r() < .8 ? 'email' : 'app';
+    const tp = ch === 'none' ? [] : topics.filter(() => r() < .42);
+    out.push({
+      id: m.id + '-' + i, name: GC.FIRST[Math.floor(r() * GC.FIRST.length)] + ' ' + GC.LAST[Math.floor(r() * GC.LAST.length)],
+      visits, last, basket: Math.round((6 + r() * 30) * 10) / 10, channel: ch, topics: tp, out: r() < .06
+    });
+  }
+  return out;
+};
+
+GC.SEED_REVIEWS = {
+  miette: [{ who: 'Léa D.', stars: 5, text: 'Le pain au levain est incroyable.', ago: 'il y a 2 j' }, { who: 'Paul R.', stars: 3, text: 'Très bon, mais beaucoup d’attente le samedi.', ago: 'il y a 4 j' }, { who: 'Nora A.', stars: 2, text: 'File d’attente trop longue à midi.', ago: 'il y a 6 j' }],
+  cafe: [{ who: 'Hugo T.', stars: 5, text: 'Le meilleur flat white du quartier.', ago: 'hier' }],
+  coiffure: [{ who: 'Emma C.', stars: 5, text: 'Inès est une coloriste en or.', ago: 'il y a 3 j' }],
+  urban: [{ who: 'Rayan B.', stars: 4, text: 'Bon choix, vendeurs sympas.', ago: 'il y a 5 j' }],
+  fleurs: [{ who: 'Julie P.', stars: 5, text: 'Bouquets magnifiques et qui tiennent.', ago: 'il y a 1 sem.' }],
+  garage: [{ who: 'Antoine G.', stars: 4, text: 'Devis respecté, voiture rendue à l’heure.', ago: 'il y a 2 sem.' }]
+};
+
+</script>
+<script>
+/* Genius Commerce · moteur : état, événements temps réel, consentements, messages */
+(function () {
+  const KEY = 'gc-state-v2';
+  const GC = window.GC;
+  GC.act = {};
+
+  /* ---------- utilitaires ---------- */
+  GC.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  GC.eur = n => Number(n).toLocaleString('fr-FR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €';
+  GC.num = n => Number(n).toLocaleString('fr-FR');
+  GC.hm = ts => new Date(ts).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  GC.dmy = ts => new Date(ts).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  GC.uid = p => p + Math.random().toString(36).slice(2, 8);
+  GC.M = id => GC.MERCHANTS.find(m => m.id === id);
+  GC.code = () => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 5; i++) s += a[Math.floor(Math.random() * a.length)]; return s; };
+
+  /* ---------- état ---------- */
+  function fresh() {
+    const t = Date.now(), ev = {};
+    GC.MERCHANTS.forEach((m, i) => {
+      ev[m.id] = [
+        { id: GC.uid('e'), ts: t - 6e5 - i * 4e4, ico: '🎁', title: 'Karim a débloqué sa récompense', sub: m.loyalty.reward, tone: 'gold' },
+        { id: GC.uid('e'), ts: t - 14e5 - i * 4e4, ico: '🛍️', title: 'Deux réservations retirées', sub: 'Tickets envoyés aux clients', tone: 'ok' },
+        { id: GC.uid('e'), ts: t - 3e6 - i * 4e4, ico: '👋', title: 'Sarah a rejoint votre fidélité', sub: 'Par SMS · promotions acceptées', tone: 'ok' }
+      ];
+    });
+    return {
+      v: 2, mode: 'duo',
+      me: { app: false, name: '', email: '', phone: '', rel: {}, res: [], tickets: [], msgs: [], view: { name: 'scan' }, tab: 'home', sheet: null },
+      pro: { mid: 'miette', view: 'today', seg: 'all' },
+      offers: JSON.parse(JSON.stringify(GC.SEED_OFFERS)),
+      events: ev, consents: [], campaigns: [],
+      reviews: JSON.parse(JSON.stringify(GC.SEED_REVIEWS)),
+      autos: JSON.parse(JSON.stringify(GC.AUTOMATIONS)),
+      scans: {}, done: {}
+    };
+  }
+  GC.load = function () {
+    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 2) return s; } catch (e) { }
+    return fresh();
+  };
+  GC.save = function () { try { localStorage.setItem(KEY, JSON.stringify(GC.S)); } catch (e) { } };
+  GC.reset = function () { GC.S = fresh(); GC.S.mode = document.body.dataset.mode; GC.save(); GC.render(); GC.toast('Démo remise à zéro'); };
+
+  /* ---------- relation client ↔ commerce ---------- */
+  GC.rel = mid => GC.S.me.rel[mid];
+  GC.ensureRel = function (mid) {
+    const me = GC.S.me;
+    return me.rel[mid] || (me.rel[mid] = { follow: false, topics: [], channel: 'none', since: null, stamps: 0, points: 0 });
+  };
+  GC.meName = function () {
+    const me = GC.S.me;
+    if (me.name) return me.name;
+    if (me.email) return me.email.replace(/^(.).*(@.*)$/, '$1•••$2');
+    if (me.phone) return me.phone.replace(/\s/g, '').replace(/^(\d{2})\d+(\d{2})$/, '$1 •• •• •• $2');
+    return 'Visiteur anonyme';
+  };
+  GC.contactFor = ch => ch === 'email' ? GC.S.me.email : ch === 'sms' ? GC.S.me.phone : ch === 'app' ? 'Genius Life' : '';
+
+  /* ---------- événements côté commerçant ---------- */
+  GC.emit = function (mid, ico, title, sub, tone) {
+    const list = GC.S.events[mid] || (GC.S.events[mid] = []);
+    list.unshift({ id: GC.uid('e'), ts: Date.now(), ico, title, sub: sub || '', tone: tone || '', fresh: true });
+    if (list.length > 60) list.length = 60;
+    if (GC.S.pro.mid === mid && document.body.dataset.mode === 'pro') GC.toast(ico + ' ' + title, 'pro');
+  };
+
+  /* ---------- registre des consentements (Genius Trust) ---------- */
+  GC.logConsent = function (mid, action, detail) {
+    GC.S.consents.unshift({
+      id: GC.uid('c'), ts: Date.now(), mid, who: GC.meName(), action, detail,
+      form: 'Formulaire v1.3', proof: Array.from({ length: 12 }, () => Math.floor(Math.random() * 16).toString(16)).join('')
+    });
+  };
+
+  /* ---------- fichier clients + audience d’un envoi ---------- */
+  const cache = {};
+  GC.customers = mid => cache[mid] || (cache[mid] = GC.makeCustomers(GC.M(mid)));
+  GC.audience = function (mid, topic) {
+    const r = { ok: 0, noTopic: 0, out: 0, noChannel: 0, byCh: { sms: 0, email: 0, app: 0 }, me: false };
+    GC.customers(mid).forEach(c => {
+      if (c.out) r.out++;
+      else if (c.channel === 'none') r.noChannel++;
+      else if (!c.topics.includes(topic)) r.noTopic++;
+      else { r.ok++; r.byCh[c.channel]++; }
+    });
+    const rel = GC.rel(mid);
+    if (rel && rel.follow) {
+      if (rel.channel === 'none') r.noChannel++;
+      else if (!rel.topics.includes(topic)) r.noTopic++;
+      else { r.ok++; r.byCh[rel.channel]++; r.me = true; }
+    }
+    r.total = r.ok + r.noTopic + r.out + r.noChannel;
+    return r;
+  };
+
+  /* ---------- message vers le client (SMS / e-mail / notification simulés) ---------- */
+  GC.deliver = function (mid, msg) {
+    const rel = GC.rel(mid); if (!rel) return false;
+    const transac = !msg.topic;
+    if (rel.channel === 'none') return false;
+    if (!transac && !(rel.follow && rel.topics.includes(msg.topic))) return false;
+    GC.S.me.msgs.unshift({ id: GC.uid('m'), ts: Date.now(), mid, channel: rel.channel, to: GC.contactFor(rel.channel), read: false, transac, ...msg });
+    const ch = GC.CHANNELS[rel.channel];
+    if (document.body.dataset.mode !== 'pro') GC.toast(ch.ico + ' ' + ch.label + ' reçu : ' + msg.title, 'life');
+    return true;
+  };
+
+  /* ---------- toasts ---------- */
+  GC.toast = function (text, side) {
+    const box = document.getElementById('toasts'), el = document.createElement('div');
+    el.className = 'toast' + (side ? ' t-' + side : ''); el.textContent = text; box.appendChild(el); while (box.children.length > 2) box.firstChild.remove();
+    setTimeout(() => el.classList.add('bye'), 2600); setTimeout(() => el.remove(), 3100);
+  };
+
+  /* ---------- fenêtre (formulaires commerçant) ---------- */
+  GC.sheet = function (html) {
+    const el = document.getElementById('sheet');
+    el.innerHTML = html ? '<div class="veil" data-act="closeSheet"></div><div class="modal" role="dialog" aria-modal="true">' + html + '</div>' : '';
+    el.className = html ? 'open' : '';
+    if (html) { const f = el.querySelector('input,select,textarea,button'); f && f.focus(); }
+  };
+  GC.act.closeSheet = () => GC.sheet('');
+
+  /* ---------- QR code réel (SVG) ---------- */
+  GC.qr = function (text, size) {
+    const q = qrcode(0, 'M'); q.addData(text); q.make();
+    const n = q.getModuleCount(); let d = '';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += 'M' + x + ' ' + y + 'h1v1h-1z';
+    return '<svg class="qr" viewBox="-2 -2 ' + (n + 4) + ' ' + (n + 4) + '" width="' + (size || 160) + '" height="' + (size || 160) + '" role="img" aria-label="QR code"><rect x="-2" y="-2" width="' + (n + 4) + '" height="' + (n + 4) + '" fill="#fff"/><path d="' + d + '" fill="#111319"/></svg>';
+  };
+  GC.qrUrl = function (mid, type) {
+    const base = location.protocol === 'file:' ? 'https://genius.link/' : location.origin + location.pathname;
+    return base + '#/' + mid + '/' + (type || 'store');
+  };
+
+  /* ---------- parcours guidé ---------- */
+  const STEPS = [
+    ['scan', 'Client : scanner le QR de Maison Miette'],
+    ['join', 'Client : rester en contact en 2 clics'],
+    ['publish', 'Commerçant : publier une offre'],
+    ['reserve', 'Client : réserver l’offre reçue'],
+    ['pickup', 'Commerçant : valider le retrait'],
+    ['optout', 'Client : retirer son accord, puis retenter un envoi']
+  ];
+  GC.done = k => { if (!GC.S.done[k]) { GC.S.done[k] = true; } };
+  function renderGuide() {
+    const d = GC.S.done, next = STEPS.find(s => !d[s[0]]);
+    document.getElementById('guide').innerHTML = '<li class="g-title">Le parcours à tester</li>' + STEPS.map((s, i) =>
+      '<li class="' + (d[s[0]] ? 'ok' : next && next[0] === s[0] ? 'next' : '') + '"><i>' + (d[s[0]] ? '✓' : i + 1) + '</i>' + s[1] + '</li>').join('');
+  }
+
+  /* ---------- rendu ---------- */
+  GC.render = function () {
+    const keep = {};
+    document.querySelectorAll('[data-scroll]').forEach(el => keep[el.dataset.scroll] = el.scrollTop);
+    document.body.dataset.mode = GC.S.mode;
+    document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === GC.S.mode));
+    GC.renderLife(); GC.renderPro(); renderGuide();
+    if (!document.getElementById('concept').dataset.ready) GC.renderConcept();
+    document.querySelectorAll('[data-scroll]').forEach(el => { if (keep[el.dataset.scroll]) el.scrollTop = keep[el.dataset.scroll]; });
+    Object.values(GC.S.events).forEach(l => l.forEach(e => delete e.fresh));
+    GC.save();
+  };
+
+  GC.boot = function () {
+    GC.S = GC.load();
+    if (innerWidth < 980 && GC.S.mode === 'duo') GC.S.mode = 'client';
+    /* lien d’un vrai QR : #/commerce/type */
+    const m = location.hash.match(/^#\/([a-z]+)\/([a-z]+)/);
+    if (m && GC.M(m[1])) { GC.S.mode = innerWidth < 980 ? 'client' : GC.S.mode; setTimeout(() => GC.act.scan({ mid: m[1], type: m[2] }), 50); }
+
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const fn = GC.act[b.dataset.act]; if (!fn) return;
+      e.preventDefault(); fn(b.dataset, b);
+    });
+    document.addEventListener('change', e => { const b = e.target.closest('[data-change]'); if (b && GC.act[b.dataset.change]) GC.act[b.dataset.change](b.dataset, b); });
+    document.addEventListener('input', e => { const b = e.target.closest('[data-input]'); if (b && GC.act[b.dataset.input]) GC.act[b.dataset.input](b.dataset, b); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { GC.sheet(''); if (GC.S.me.sheet) { GC.S.me.sheet = null; GC.render(); } } });
+    document.getElementById('modes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { GC.S.mode = b.dataset.mode; GC.render(); scrollTo(0, 0); } });
+    document.getElementById('reset').addEventListener('click', GC.reset);
+    addEventListener('storage', e => { if (e.key === KEY && e.newValue) { const mode = GC.S.mode; GC.S = JSON.parse(e.newValue); GC.S.mode = mode; GC.render(); } });
+    GC.render();
+  };
+})();
+
+</script>
+<script>
+/* Genius Life · côté client. Deux états : sans app (page web ouverte par le QR) et avec l’app. */
+(function () {
+  const GC = window.GC, { esc, eur } = GC, A = GC.act;
+  const me = () => GC.S.me;
+
+  GC.topicsFor = function (m) {
+    const t = ['promo', 'news'];
+    if (['miette', 'cafe', 'fleurs'].includes(m.id)) t.unshift('antigaspi');
+    if (['coiffure', 'garage', 'cafe'].includes(m.id)) t.push('dispo');
+    if (['urban', 'coiffure', 'fleurs'].includes(m.id)) t.push('vip');
+    return t;
+  };
+  const offersOf = mid => GC.S.offers.filter(o => o.mid === mid && o.qty > 0);
+  const unread = () => me().msgs.filter(m => !m.read).length;
+  const followed = () => GC.MERCHANTS.filter(m => GC.rel(m.id) && GC.rel(m.id).follow);
+
+  /* ---------- briques ---------- */
+  function avatar(m, big) { return '<span class="av' + (big ? ' big' : '') + '" style="background:' + m.soft + ';color:' + m.color + '">' + m.ico + '</span>'; }
+
+  function offerCard(o, wide) {
+    const m = GC.M(o.mid), k = GC.KINDS[o.kind];
+    return '<article class="offer' + (wide ? ' wide' : '') + '">' +
+      '<div class="o-top" style="background:' + m.soft + '"><span class="kind ' + k.cls + '">' + k.label + '</span><span class="o-ico">' + m.ico + '</span></div>' +
+      '<div class="o-body"><small>' + esc(m.name) + ' · jusqu’à ' + esc(o.until) + '</small><b>' + esc(o.title) + '</b>' +
+      '<div class="o-foot"><span class="price">' + eur(o.price) + (o.was ? '<s>' + eur(o.was) + '</s>' : '') + '</span>' +
+      '<button class="btn sm" data-act="reserve" data-oid="' + o.id + '">Réserver</button></div>' +
+      '<em>' + o.qty + ' restant' + (o.qty > 1 ? 's' : '') + '</em></div></article>';
+  }
+
+  function loyalty(m, rel, compact) {
+    const L = m.loyalty;
+    let inner;
+    if (L.mode === 'stamps') {
+      const n = Math.min(rel.stamps, L.goal);
+      inner = '<div class="stamps">' + Array.from({ length: L.goal }, (_, i) => '<i class="' + (i < n ? 'on' : '') + '">' + (i < n ? '✓' : '') + '</i>').join('') + '</div>' +
+        '<p><b class="mono">' + n + ' / ' + L.goal + '</b> passages</p>';
+    } else {
+      const p = Math.min(rel.points, L.goal);
+      inner = '<div class="bar"><i style="width:' + Math.round(p / L.goal * 100) + '%"></i></div><p><b class="mono">' + p + ' / ' + L.goal + '</b> points</p>';
+    }
+    return '<div class="loy" style="--c:' + m.color + '"' + (compact ? ' data-act="openShop" data-mid="' + m.id + '"' : '') + '>' +
+      '<div class="loy-h"><span>' + m.ico + ' ' + esc(m.name) + '</span><small>Fidélité</small></div>' + inner +
+      '<small class="rew">🎁 ' + esc(L.reward) + '</small></div>';
+  }
+
+  function resCard(r) {
+    const m = GC.M(r.mid);
+    return '<div class="res ' + r.status + '"><div><small>' + esc(m.name) + '</small><b>' + esc(r.title) + '</b><span>' +
+      (r.status === 'wait' ? 'À retirer · ' + eur(r.price) + ' à régler sur place' : '✓ Retiré · ticket enregistré') + '</span></div>' +
+      '<button class="code" data-act="showCode" data-rid="' + r.id + '"><small>code</small>' + r.code + '</button></div>';
+  }
+
+  /* ---------- écran : scanner ---------- */
+  function vScan() {
+    return '<div class="scan"><div class="cam"><div class="frame"><i></i><i></i><i></i><i></i><span class="laser"></span></div><p>Visez un QR code Genius</p></div>' +
+      '<div class="pad"><h4>Simuler un scan</h4><p class="hint">Dans la vraie vie, l’appareil photo du téléphone suffit. Aucune app à installer.</p>' +
+      '<div class="scan-list">' + GC.MERCHANTS.map(m =>
+        '<button data-act="scan" data-mid="' + m.id + '" data-type="store">' + avatar(m) + '<span><b>' + esc(m.name) + '</b><small>' + esc(m.type) + '</small></span><em>Scanner</em></button>').join('') +
+      '</div></div></div>';
+  }
+
+  /* ---------- écran : mini-site du commerce ---------- */
+  function vShop(v) {
+    const m = GC.M(v.mid), rel = GC.rel(m.id), fol = rel && rel.follow, offs = offersOf(m.id);
+    const myRes = me().res.filter(r => r.mid === m.id);
+    const src = { save: 'Vous venez du QR « Anti-gaspi »', loyalty: 'Vous venez du QR « Caisse »', booking: 'Vous venez du QR « Réservation »', ticket: 'Vous venez du QR de votre ticket' }[v.src];
+    let h = '<div class="shop-hero" style="--c:' + m.color + ';--s:' + m.soft + '">' +
+      (me().app ? '<button class="back" data-act="lifeBack" aria-label="Retour">‹</button>' : '') +
+      avatar(m, true) + '<h2>' + esc(m.name) + '</h2><p>' + esc(m.tagline) + '</p><small>' + esc(m.type) + ' · ' + esc(m.city) + '</small></div><div class="pad">';
+
+    if (!fol) {
+      h += '<div class="join"><b>Restez en contact avec ' + esc(m.name) + '</b>' +
+        '<p>' + (src ? src + '. ' : '') + 'Deux clics. Vous choisissez quoi recevoir, ou rien du tout.</p>' +
+        '<button class="btn block" data-act="openJoin" data-mid="' + m.id + '" data-src="' + (v.src || '') + '">Suivre ce commerce</button>' +
+        '<small>Vous pouvez aussi tout consulter ici sans vous inscrire.</small></div>';
+    } else {
+      const ch = GC.CHANNELS[rel.channel];
+      h += loyalty(m, rel) +
+        '<button class="pref-row" data-act="openPrefs" data-mid="' + m.id + '"><span>' + ch.ico + ' ' + (rel.channel === 'none' ? 'Aucun message, vous consultez vous-même' :
+          ch.label + ' · ' + (rel.topics.length ? rel.topics.map(t => GC.TOPICS[t].short).join(', ') : 'aucune publicité')) + '</span><em>Modifier</em></button>';
+    }
+    if (myRes.length) h += '<h4>Mes réservations</h4>' + myRes.map(resCard).join('');
+    h += '<h4>À saisir</h4>' + (offs.length ? offs.map(o => offerCard(o, true)).join('') : '<p class="empty">Aucune offre en ce moment.' + (fol ? '' : ' Suivez le commerce pour être prévenu.') + '</p>');
+    h += '<h4>Actualités</h4>' + m.news.map(n => '<div class="news">' + esc(n) + '</div>').join('');
+    h += '<div class="two"><button class="tile" data-act="openReview" data-mid="' + m.id + '">⭐<b>Donner mon avis</b></button>' +
+      '<button class="tile" data-act="openAsk" data-mid="' + m.id + '">💬<b>Poser une question</b></button></div>' +
+      '<p class="powered">Propulsé par <b>genius commerce</b></p></div>';
+    return h;
+  }
+
+  /* ---------- écran : messages reçus ---------- */
+  function vMsgs() {
+    const list = me().msgs;
+    return '<div class="pad"><div class="row-h">' + (me().app ? '<button class="back dark" data-act="lifeBack">‹</button>' : '') + '<h3>Messages reçus</h3></div>' +
+      '<p class="hint">Ce que le client reçoit vraiment : SMS, e-mail ou notification. Simulés ici.</p>' +
+      (list.length ? list.map(x => {
+        const m = GC.M(x.mid), ch = GC.CHANNELS[x.channel];
+        return '<div class="msg ' + x.channel + '"><div class="msg-h"><span class="ch">' + ch.ico + ' ' + (x.channel === 'app' ? 'Notification' : ch.label) + '</span><small>' + GC.hm(x.ts) + (x.to && x.channel !== 'app' ? ' · ' + esc(x.to) : '') + '</small></div>' +
+          '<b>' + esc(m.name) + ' : ' + esc(x.title) + '</b><p>' + esc(x.body) + '</p>' +
+          '<div class="msg-f"><button class="lnk" data-act="openShop" data-mid="' + m.id + '">Ouvrir ' + esc(m.name) + ' ›</button>' +
+          (x.transac ? '<em>Message de service</em>' : '<button class="lnk mute" data-act="openPrefs" data-mid="' + m.id + '">Ne plus recevoir</button>') + '</div></div>';
+      }).join('') : '<p class="empty">Rien pour l’instant. Suivez un commerce et choisissez un canal : le prochain message arrivera ici.</p>') + '</div>';
+  }
+
+  /* ---------- app : accueil, découvrir, cartes, profil ---------- */
+  function vHome() {
+    const fol = followed(), offs = GC.S.offers.filter(o => o.qty > 0);
+    const mine = offs.filter(o => GC.rel(o.mid) && GC.rel(o.mid).follow);
+    const saved = me().res.reduce((s, r) => { const o = GC.S.offers.find(x => x.id === r.oid); return s + (o && o.was ? o.was - o.price : 0); }, 0);
+    return '<div class="pad"><div class="hello"><div><small>genius life</small><h3>Bonjour' + (me().name ? ' ' + esc(me().name) : '') + ' 👋</h3></div>' +
+      '<button class="bell" data-act="lifeView" data-name="msgs" aria-label="Messages">🔔' + (unread() ? '<i>' + unread() + '</i>' : '') + '</button></div>' +
+      '<div class="stats3"><div><b class="mono">' + fol.length + '</b><small>commerces</small></div><div><b class="mono">' + mine.length + '</b><small>offres pour moi</small></div><div><b class="mono gold">' + eur(saved) + '</b><small>économisés</small></div></div>' +
+      (me().res.filter(r => r.status === 'wait').length ? '<h4>À retirer</h4>' + me().res.filter(r => r.status === 'wait').map(resCard).join('') : '') +
+      '<h4>À saisir aujourd’hui</h4><div class="hscroll">' + (mine.length ? mine : offs).map(o => offerCard(o)).join('') + '</div>' +
+      '<h4>Mes commerces</h4>' + (fol.length ? fol.map(m => {
+        const r = GC.rel(m.id), L = m.loyalty, n = offersOf(m.id).length;
+        return '<button class="shop-row" data-act="openShop" data-mid="' + m.id + '">' + avatar(m) + '<span><b>' + esc(m.name) + '</b><small>' +
+          (L.mode === 'stamps' ? r.stamps + '/' + L.goal + ' passages' : r.points + ' points') + (n ? ' · ' + n + ' offre' + (n > 1 ? 's' : '') : '') + '</small></span><em>›</em></button>';
+      }).join('') : '<p class="empty">Aucun commerce suivi. Scannez un QR code en boutique ou parcourez « Découvrir ».</p>') + '</div>';
+  }
+  function vDiscover() {
+    const cat = me().cat || 'Tous', cats = ['Tous', ...new Set(GC.MERCHANTS.map(m => m.cat))];
+    return '<div class="pad"><h3>Autour de moi</h3><div class="chips scroll">' + cats.map(c => '<button class="chip' + (c === cat ? ' on' : '') + '" data-act="lifeCat" data-cat="' + c + '">' + c + '</button>').join('') + '</div>' +
+      GC.MERCHANTS.filter(m => cat === 'Tous' || m.cat === cat).map(m => {
+        const n = offersOf(m.id).length, f = GC.rel(m.id) && GC.rel(m.id).follow;
+        return '<button class="shop-row tall" data-act="openShop" data-mid="' + m.id + '">' + avatar(m) + '<span><b>' + esc(m.name) + (f ? ' <i class="dot">suivi</i>' : '') + '</b><small>' + esc(m.type) + ' · ' + esc(m.city) + '</small>' +
+          (n ? '<small class="has">' + n + ' offre' + (n > 1 ? 's' : '') + ' en cours</small>' : '') + '</span><em>›</em></button>';
+      }).join('') + '</div>';
+  }
+  function vCards() {
+    const fol = followed(), t = me().tickets;
+    return '<div class="pad"><h3>Mes cartes</h3>' + (fol.length ? fol.map(m => loyalty(m, GC.rel(m.id), true)).join('') : '<p class="empty">Vos cartes de fidélité apparaîtront ici.</p>') +
+      '<h4>Mes tickets</h4>' + (t.length ? t.map(x => '<div class="ticket"><div><b>' + esc(GC.M(x.mid).name) + '</b><span class="mono">' + eur(x.total) + '</span></div><small>' + esc(x.title) + '</small><small class="mono">' + GC.dmy(x.ts) + ' · ' + GC.hm(x.ts) + ' · n° ' + x.no + '</small></div>').join('') :
+        '<p class="empty">Vos tickets numériques arrivent ici après chaque retrait validé.</p>') + '</div>';
+  }
+  function vProfile() {
+    const m = me(), rels = GC.MERCHANTS.filter(x => GC.rel(x.id) && GC.rel(x.id).follow);
+    return '<div class="pad"><h3>Mon profil</h3><p class="hint">Tout est facultatif. Une coordonnée ne sert que si vous choisissez ce canal.</p>' +
+      '<label class="fld">Prénom<input id="pfName" value="' + esc(m.name) + '" placeholder="Facultatif"></label>' +
+      '<label class="fld">E-mail<input id="pfEmail" type="email" value="' + esc(m.email) + '" placeholder="Facultatif"></label>' +
+      '<label class="fld">Mobile<input id="pfPhone" type="tel" value="' + esc(m.phone) + '" placeholder="Facultatif"></label>' +
+      '<button class="btn block" data-act="saveProfile">Enregistrer</button>' +
+      '<h4>Mes accords, commerce par commerce</h4>' + (rels.length ? rels.map(x => {
+        const r = GC.rel(x.id);
+        return '<button class="shop-row" data-act="openPrefs" data-mid="' + x.id + '">' + avatar(x) + '<span><b>' + esc(x.name) + '</b><small>' + GC.CHANNELS[r.channel].label + ' · ' + (r.topics.length ? r.topics.map(t => GC.TOPICS[t].short).join(', ') : 'aucune publicité') + '</small></span><em>Modifier</em></button>';
+      }).join('') : '<p class="empty">Aucun accord donné.</p>') +
+      '<button class="lnk mute center" data-act="uninstall">Démo : revenir à la version sans app</button></div>';
+  }
+
+  /* ---------- feuilles (bas d’écran) ---------- */
+  function sheetHtml(s) {
+    if (!s) return '';
+    const m = s.mid && GC.M(s.mid);
+    let h = '';
+    if (s.type === 'join' || s.type === 'prefs') {
+      const chans = ['email', 'sms'].concat(me().app ? ['app'] : []).concat(['none']);
+      const C = GC.CHANNELS[s.channel], needs = s.channel === 'email' || s.channel === 'sms';
+      h = '<h3>' + (s.type === 'join' ? 'Suivre ' : 'Mes préférences · ') + esc(m.name) + '</h3>' +
+        '<p class="step"><i>1</i>Que voulez-vous recevoir ? <small>Rien n’est coché d’avance.</small></p>' +
+        '<div class="chips">' + GC.topicsFor(m).map(t => '<button class="chip' + (s.topics.includes(t) ? ' on' : '') + (s.hint === t ? ' hint' : '') + '" data-act="sheetTopic" data-t="' + t + '" aria-pressed="' + s.topics.includes(t) + '">' + GC.TOPICS[t].ico + ' ' + GC.TOPICS[t].label + '</button>').join('') + '</div>' +
+        '<p class="step"><i>2</i>Comment vous prévenir ?</p>' +
+        '<div class="seg">' + chans.map(c => '<button class="' + (s.channel === c ? 'on' : '') + '" data-act="sheetChannel" data-c="' + c + '">' + GC.CHANNELS[c].ico + '<span>' + (c === 'app' ? 'Notification' : c === 'none' ? 'Aucun message' : GC.CHANNELS[c].label) + '</span></button>').join('') + '</div>' +
+        (needs ? '<label class="fld"><input id="joinVal" type="' + C.type + '" inputmode="' + (C.type === 'tel' ? 'tel' : 'email') + '" placeholder="' + C.ph + '" value="' + esc(s.val || '') + '" data-input="sheetVal" autocomplete="off"></label>' : '') +
+        (s.err ? '<p class="err">' + esc(s.err) + '</p>' : '') +
+        '<button class="btn block" data-act="sheetSubmit">' + (s.type === 'join' ? 'Suivre ' + esc(m.name) : 'Enregistrer mes choix') + '</button>' +
+        '<p class="legal">Gratuit. La fidélité fonctionne même sans accepter de publicité. Modifiable ou supprimable à tout moment.</p>' +
+        (s.type === 'prefs' ? '<button class="lnk danger center" data-act="unfollow" data-mid="' + m.id + '">Ne plus suivre ce commerce et retirer mes accords</button>' : '');
+    } else if (s.type === 'code') {
+      const r = me().res.find(x => x.id === s.rid), mm = GC.M(r.mid);
+      h = '<h3>' + (r.status === 'wait' ? 'C’est réservé ✓' : 'Retiré ✓') + '</h3><p>' + esc(r.title) + ' · ' + esc(mm.name) + '</p>' +
+        '<div class="pickup">' + GC.qr('GENIUS:' + r.code, 132) + '<div><small>Code de retrait</small><b class="mono">' + r.code + '</b><span>' + eur(r.price) + ' à régler sur place</span></div></div>' +
+        '<p class="legal">Montrez ce code en caisse. Aucun paiement en ligne dans cette démo.</p><button class="btn block" data-act="lifeSheetClose">OK</button>';
+    } else if (s.type === 'review') {
+      h = '<h3>Votre avis sur ' + esc(m.name) + '</h3><div class="stars">' + [1, 2, 3, 4, 5].map(n => '<button class="' + (n <= s.stars ? 'on' : '') + '" data-act="sheetStars" data-n="' + n + '" aria-label="' + n + ' étoiles">★</button>').join('') + '</div>' +
+        '<label class="fld"><textarea id="revText" rows="3" placeholder="Un mot pour le commerçant (facultatif)" data-input="sheetVal">' + esc(s.val || '') + '</textarea></label>' +
+        '<button class="btn block" data-act="sheetReview">Envoyer</button><p class="legal">Tous les clients sont sollicités de la même façon, contents ou non. Aucun avantage n’est donné en échange d’un avis.</p>';
+    } else if (s.type === 'ask') {
+      h = '<h3>Une question pour ' + esc(m.name) + ' ?</h3><label class="fld"><textarea id="askText" rows="3" placeholder="Ex. : avez-vous encore du pain de seigle ?" data-input="sheetVal">' + esc(s.val || '') + '</textarea></label>' +
+        '<button class="btn block" data-act="sheetAsk">Envoyer</button>';
+    }
+    return '<div class="l-veil" data-act="lifeSheetClose"></div><div class="l-sheet"><span class="grab"></span>' + h + '</div>';
+  }
+
+  /* ---------- rendu ---------- */
+  GC.renderLife = function () {
+    const m = me(), v = m.view, inShop = v.name === 'shop';
+    let body, chrome = '';
+    if (!m.app) {
+      body = v.name === 'shop' ? vShop(v) : v.name === 'msgs' ? vMsgs() : vScan();
+      if (inShop) chrome = '<div class="url"><span>🔒</span>genius.link/' + v.mid + '</div>';
+    } else {
+      body = v.name === 'shop' ? vShop(v) : v.name === 'msgs' ? vMsgs() : m.tab === 'discover' ? vDiscover() : m.tab === 'scan' ? vScan() : m.tab === 'cards' ? vCards() : m.tab === 'profile' ? vProfile() : vHome();
+    }
+    const T = (id, ico, label, extra) => '<button class="' + ((m.app ? (v.name === 'tab' && m.tab === id) : v.name === id) ? 'on' : '') + '" data-act="lifeTab" data-tab="' + id + '">' + '<i>' + ico + '</i><span>' + label + '</span>' + (extra || '') + '</button>';
+    const badge = unread() ? '<b class="badge">' + unread() + '</b>' : '';
+    const tabs = m.app
+      ? T('home', '🏠', 'Accueil') + T('discover', '🧭', 'Découvrir') + T('scan', '📷', 'Scanner') + T('cards', '💳', 'Cartes') + T('profile', '👤', 'Profil')
+      : T('scan', '📷', 'Scanner') + T('msgs', '💬', 'Messages', badge) + '<button class="install" data-act="install"><i>⬇️</i><span>Installer l’app</span></button>';
+    document.getElementById('life').innerHTML =
+      '<div class="l-status"><span class="mono">' + GC.hm(Date.now()) + '</span><span>' + (m.app ? 'genius life' : 'Navigateur · sans app') + '</span><span>5G ▮▮▮</span></div>' + chrome +
+      '<div class="l-body" data-scroll="life-' + v.name + (v.mid || m.tab) + '">' + body + '</div><nav class="l-tabs' + (m.app ? ' app' : '') + '">' + tabs + '</nav>' + sheetHtml(m.sheet);
+    document.getElementById('lifeCap').textContent = m.app ? 'Avec l’app Genius Life : tous ses commerces au même endroit' : 'Sans app : le QR ouvre une simple page web';
+  };
+
+  /* ---------- actions ---------- */
+  A.scan = function (d) {
+    const m = GC.M(d.mid), type = d.type || 'store', q = GC.QR_TYPES.find(x => x.id === type) || GC.QR_TYPES[0];
+    GC.S.scans[m.id] = (GC.S.scans[m.id] || 0) + 1;
+    me().view = { name: 'shop', mid: m.id, src: type }; me().sheet = null;
+    GC.emit(m.id, '📷', 'QR « ' + q.name + ' » ouvert', 'Visiteur ' + (GC.rel(m.id) && GC.rel(m.id).follow ? 'déjà abonné : ' + GC.meName() : 'non identifié'));
+    if (type === 'feedback') me().sheet = { type: 'review', mid: m.id, stars: 0 };
+    GC.done('scan'); GC.render();
+  };
+  A.openShop = d => { me().view = { name: 'shop', mid: d.mid }; me().sheet = null; GC.render(); };
+  A.lifeBack = () => { me().view = { name: 'tab' }; GC.render(); };
+  A.lifeView = d => { me().view = { name: d.name }; if (d.name === 'msgs') me().msgs.forEach(x => x.read = true); GC.render(); };
+  A.lifeTab = d => {
+    if (me().app) { me().tab = d.tab; me().view = { name: 'tab' }; }
+    else { me().view = { name: d.tab }; if (d.tab === 'msgs') me().msgs.forEach(x => x.read = true); }
+    GC.render();
+  };
+  A.lifeCat = d => { me().cat = d.cat; GC.render(); };
+  A.lifeSheetClose = () => { me().sheet = null; GC.render(); };
+
+  A.openJoin = d => {
+    const hint = { save: 'antigaspi', booking: 'dispo' }[d.src] || null;
+    me().sheet = { type: 'join', mid: d.mid, topics: [], channel: me().app ? 'app' : 'none', val: '', hint }; GC.render();
+  };
+  A.openPrefs = d => {
+    const r = GC.rel(d.mid); if (!r || !r.follow) return A.openJoin(d);
+    me().sheet = { type: 'prefs', mid: d.mid, topics: r.topics.slice(), channel: r.channel, val: GC.contactFor(r.channel) === 'Genius Life' ? '' : GC.contactFor(r.channel) };
+    me().view = { name: 'shop', mid: d.mid }; GC.render();
+  };
+  A.sheetTopic = d => { const s = me().sheet, i = s.topics.indexOf(d.t); i < 0 ? s.topics.push(d.t) : s.topics.splice(i, 1); s.err = ''; GC.render(); };
+  A.sheetChannel = d => { const s = me().sheet; s.channel = d.c; s.val = d.c === 'email' ? me().email : d.c === 'sms' ? me().phone : ''; s.err = ''; GC.render(); const f = document.getElementById('joinVal'); f && f.focus(); };
+  A.sheetVal = (d, el) => { me().sheet.val = el.value; };
+  A.sheetStars = d => { me().sheet.stars = +d.n; GC.render(); };
+
+  A.sheetSubmit = function () {
+    const s = me().sheet, m = GC.M(s.mid), fld = document.getElementById('joinVal'), val = ((fld ? fld.value : s.val) || '').trim(); s.val = val;
+    if (s.channel === 'email' && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(val)) { s.err = 'Cet e-mail ne semble pas complet.'; return GC.render(); }
+    if (s.channel === 'sms' && val.replace(/\D/g, '').length < 10) { s.err = 'Il manque des chiffres au numéro.'; return GC.render(); }
+    if (s.channel === 'none' && s.topics.length) { s.err = 'Choisissez un canal pour recevoir ces infos, ou décochez-les.'; return GC.render(); }
+    const rel = GC.ensureRel(m.id), was = rel.follow, before = rel.topics.slice(), chBefore = rel.channel;
+    if (s.channel === 'email') me().email = val; if (s.channel === 'sms') me().phone = val;
+    rel.follow = true; rel.topics = s.topics.slice(); rel.channel = s.channel; rel.since = rel.since || Date.now();
+    const what = rel.topics.length ? rel.topics.map(t => GC.TOPICS[t].short).join(', ') : 'aucune publicité';
+    const how = GC.CHANNELS[rel.channel].label;
+    if (!was) {
+      GC.logConsent(m.id, rel.topics.length ? 'Accord donné' : 'Suivi sans publicité', what + ' · ' + how);
+      GC.emit(m.id, '👋', GC.meName() + ' suit votre commerce', how + ' · ' + what, 'ok');
+      GC.deliver(m.id, { title: 'Bienvenue !', body: 'Votre carte de fidélité est active. ' + (rel.topics.length ? 'Vous recevrez : ' + what + '.' : 'Vous ne recevrez aucune publicité.') + ' Un clic pour tout modifier.' });
+      GC.done('join');
+    } else {
+      const lost = before.filter(t => !rel.topics.includes(t));
+      GC.logConsent(m.id, lost.length || (chBefore !== 'none' && rel.channel === 'none') ? 'Retrait partiel' : 'Accord modifié', what + ' · ' + how);
+      GC.emit(m.id, '⚙️', GC.meName() + ' a modifié ses préférences', how + ' · ' + what);
+      if (lost.length || rel.channel === 'none') GC.done('optout');
+    }
+    me().sheet = null; GC.render();
+  };
+  A.unfollow = function (d) {
+    const rel = GC.rel(d.mid); rel.follow = false; rel.topics = []; rel.channel = 'none';
+    GC.logConsent(d.mid, 'Retrait total', 'Tous les envois arrêtés immédiatement');
+    GC.emit(d.mid, '🚫', GC.meName() + ' s’est désabonné', 'Plus aucun envoi possible vers ce client', 'bad');
+    GC.done('optout'); me().sheet = null; GC.toast('Vous ne suivez plus ce commerce', 'life'); GC.render();
+  };
+
+  A.reserve = function (d) {
+    const o = GC.S.offers.find(x => x.id === d.oid); if (!o || o.qty < 1) return;
+    o.qty--; GC.ensureRel(o.mid);
+    const r = { id: GC.uid('r'), oid: o.id, mid: o.mid, title: o.title, price: o.price, code: GC.code(), ts: Date.now(), status: 'wait' };
+    me().res.unshift(r); me().sheet = { type: 'code', rid: r.id };
+    GC.emit(o.mid, '🛍️', 'Nouvelle réservation', o.title + ' · code ' + r.code + ' · ' + eur(o.price), 'gold');
+    GC.done('reserve'); GC.render();
+  };
+  A.showCode = d => { me().sheet = { type: 'code', rid: d.rid }; GC.render(); };
+  A.openReview = d => { me().sheet = { type: 'review', mid: d.mid, stars: 0 }; GC.render(); };
+  A.openAsk = d => { me().sheet = { type: 'ask', mid: d.mid }; GC.render(); };
+  A.sheetReview = function () {
+    const s = me().sheet; if (!s.stars) return GC.toast('Choisissez une note', 'life');
+    GC.S.reviews[s.mid].unshift({ who: GC.meName(), stars: s.stars, text: (s.val || '').trim() || '(sans commentaire)', ago: 'à l’instant', mine: true });
+    GC.emit(s.mid, '⭐', 'Nouvel avis : ' + s.stars + '/5', (s.val || '').trim() || 'Sans commentaire', s.stars <= 2 ? 'bad' : 'ok');
+    me().sheet = null; GC.toast('Merci pour votre avis', 'life'); GC.render();
+  };
+  A.sheetAsk = function () {
+    const s = me().sheet, t = (s.val || '').trim(); if (!t) return;
+    GC.emit(s.mid, '💬', 'Question de ' + GC.meName(), t); me().sheet = null; GC.toast('Question envoyée', 'life'); GC.render();
+  };
+
+  A.install = function () {
+    const n = followed().length; me().app = true; me().tab = 'home'; me().view = { name: 'tab' }; me().sheet = null;
+    GC.toast(n ? 'App installée : ' + n + ' commerce' + (n > 1 ? 's' : '') + ' retrouvé' + (n > 1 ? 's' : '') : 'App installée', 'life'); GC.render();
+  };
+  A.uninstall = () => { me().app = false; me().view = { name: 'scan' }; Object.values(me().rel).forEach(r => { if (r.channel === 'app') r.channel = 'none'; }); GC.render(); };
+  A.saveProfile = function () {
+    me().name = document.getElementById('pfName').value.trim(); me().email = document.getElementById('pfEmail').value.trim(); me().phone = document.getElementById('pfPhone').value.trim();
+    GC.toast('Profil enregistré', 'life'); GC.render();
+  };
+})();
+
+</script>
+<script>
+/* Genius Pro · côté commerçant */
+(function () {
+  const GC = window.GC, { esc, eur, num } = GC, A = GC.act;
+  const P = () => GC.S.pro, cur = () => GC.M(P().mid);
+  const DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+  const NAV = [['today', '◉', 'Aujourd’hui'], ['qr', '▦', 'QR codes'], ['offers', '⚡', 'Offres'], ['bookings', '🛍', 'Réservations'], ['clients', '☺', 'Clients'],
+  ['campaigns', '✉', 'Messages'], ['autos', '⟳', 'Automatisations'], ['trust', '🛡', 'Consentements'], ['reviews', '★', 'Avis']];
+
+  const myRes = mid => GC.S.me.res.filter(r => r.mid === mid);
+  const inactive = mid => GC.customers(mid).filter(c => c.last > 45 && !c.out).length;
+
+  function audLine(a) {
+    return '<div class="aud"><div class="aud-ok"><b class="mono">' + a.ok + '</b><span>clients recevront le message<small>SMS ' + a.byCh.sms + ' · e-mail ' + a.byCh.email + ' · app ' + a.byCh.app + '</small></span></div>' +
+      '<div class="aud-no"><b class="mono">' + (a.total - a.ok) + '</b><span>exclus automatiquement<small>' + a.noTopic + ' sans accord sur ce sujet · ' + a.noChannel + ' sans canal · ' + a.out + ' désinscrits</small></span></div></div>';
+  }
+
+  /* ---------- vues ---------- */
+  function vToday() {
+    const m = cur(), ev = GC.S.events[m.id] || [], res = myRes(m.id);
+    const ca = m.base.ca + res.filter(r => r.status === 'done').reduce((s, r) => s + r.price, 0);
+    const rel = GC.rel(m.id), fid = m.base.fid + (rel && rel.follow ? 1 : 0);
+    const weak = m.week.reduce((b, v, i) => v > 0 && v < m.week[b] || m.week[b] === 0 ? i : b, 0);
+    const low = GC.S.reviews[m.id].filter(r => r.stars <= 3).length, ina = inactive(m.id), s = m.surplus;
+    const brief = [
+      { ico: '🌱', t: s.n + ' ' + s.what, d: 'Une offre « ' + GC.KINDS[s.kind].label + ' » peut rapporter jusqu’à ' + eur(s.price * s.qty) + '.', b: 'Préparer l’offre', act: 'newOffer', arg: 'surplus' },
+      { ico: '💤', t: ina + ' clients ne reviennent plus', d: 'Aucun achat depuis plus de 45 jours.', b: 'Préparer la relance', act: 'newCampaign', arg: 'winback' },
+      { ico: '📉', t: 'Le ' + ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'][weak] + ' est votre jour le plus calme', d: 'Fréquentation à ' + m.week[weak] + ' % de votre meilleur jour.', b: 'Tester une offre', act: 'newOffer', arg: 'flash' }
+    ];
+    if (low >= 2) brief.push({ ico: '⏱️', t: low + ' avis récents sous 4 étoiles', d: 'Le mot « attente » revient plusieurs fois.', b: 'Lire les avis', act: 'proView', arg: 'reviews' });
+    return '<div class="kpis">' +
+      '<div class="kpi"><small>Chiffre du jour</small><b class="mono gold">' + eur(ca) + '</b><span>+12 % vs mercredi dernier</span></div>' +
+      '<div class="kpi"><small>Clients fidélisés</small><b class="mono">' + num(fid) + '</b><span>+38 cette semaine</span></div>' +
+      '<div class="kpi"><small>QR ouverts aujourd’hui</small><b class="mono">' + (37 + (GC.S.scans[m.id] || 0)) + '</b><span>dont ' + (GC.S.scans[m.id] || 0) + ' pendant la démo</span></div>' +
+      '<div class="kpi"><small>À retirer</small><b class="mono">' + res.filter(r => r.status === 'wait').length + '</b><span>' + eur(res.filter(r => r.status === 'wait').reduce((s, r) => s + r.price, 0)) + ' attendus</span></div></div>' +
+      '<div class="cols"><div><div class="card ai"><div class="card-h"><h3>Votre briefing</h3><span class="tag">Genius AI · simulé</span></div>' +
+      brief.map(b => '<div class="brief"><i>' + b.ico + '</i><div><b>' + esc(b.t) + '</b><p>' + esc(b.d) + '</p></div><button class="btn sm ghosty" data-act="' + b.act + '" data-arg="' + b.arg + '" data-view="' + b.arg + '">' + b.b + '</button></div>').join('') + '</div>' +
+      '<div class="card"><div class="card-h"><h3>Fréquentation de la semaine</h3></div><div class="bars">' + m.week.map((v, i) => '<div class="' + (i === weak ? 'weak' : '') + '"><i style="height:' + Math.max(v, 3) + '%"></i><span>' + DAYS[i] + '</span></div>').join('') + '</div></div></div>' +
+      '<div class="card feed"><div class="card-h"><h3>En direct</h3><span class="live">● direct</span></div>' +
+      ev.slice(0, 12).map(e => '<div class="ev ' + (e.tone || '') + (e.fresh ? ' fresh' : '') + '"><i>' + e.ico + '</i><div><b>' + esc(e.title) + '</b><small>' + esc(e.sub) + '</small></div><time class="mono">' + GC.hm(e.ts) + '</time></div>').join('') +
+      '<p class="foot">Les simples scans seraient regroupés en statistiques pour ne pas noyer le commerçant.</p></div></div>';
+  }
+
+  function vQr() {
+    const m = cur();
+    return '<p class="lead">Un QR par endroit. Chacun ouvre la même page du commerce, avec le bon contexte. Ce sont de vrais QR codes : ils fonctionneront dès que la page sera hébergée.</p>' +
+      '<div class="qr-grid">' + GC.QR_TYPES.map(q => '<div class="card qr-card"><div class="qr-box">' + GC.qr(GC.qrUrl(m.id, q.id), 132) + '</div><div><span class="tag">' + q.name + '</span><b>' + q.desc + '</b><small>Où le poser : ' + q.where + '</small>' +
+        '<div class="row"><button class="btn sm" data-act="testScan" data-type="' + q.id + '">Tester côté client</button><button class="btn sm ghosty" data-act="dlQr" data-type="' + q.id + '">SVG</button></div></div></div>').join('') + '</div>' +
+      '<div class="note">⚠️ Un scan ne prouve ni une présence en boutique ni un achat : un QR se photographie et se partage. Les points de fidélité ne sont donc crédités que lorsque le commerçant valide un retrait ou un achat. Le QR « Ticket » est unique par transaction.</div>';
+  }
+
+  function vOffers() {
+    const m = cur(), list = GC.S.offers.filter(o => o.mid === m.id);
+    return '<div class="card"><div class="card-h"><h3>Offres en ligne</h3><button class="btn sm" data-act="newOffer" data-arg="blank">+ Nouvelle offre</button></div>' +
+      (list.length ? '<table class="tbl"><thead><tr><th>Offre</th><th>Type</th><th>Prix</th><th>Restant</th><th>Réservé</th><th></th></tr></thead><tbody>' + list.map(o => {
+        const n = GC.S.me.res.filter(r => r.oid === o.id).length;
+        return '<tr><td><b>' + esc(o.title) + '</b><small>jusqu’à ' + esc(o.until) + '</small></td><td><span class="kind ' + GC.KINDS[o.kind].cls + '">' + GC.KINDS[o.kind].label + '</span></td><td class="mono">' + eur(o.price) + '</td><td class="mono">' + o.qty + '</td><td class="mono">' + n + '</td><td><button class="lnk mute" data-act="delOffer" data-oid="' + o.id + '">Retirer</button></td></tr>';
+      }).join('') + '</tbody></table>' : '<p class="empty">Aucune offre en ligne.</p>') + '</div>';
+  }
+
+  function vBookings() {
+    const m = cur(), list = myRes(m.id);
+    return '<div class="card"><div class="card-h"><h3>Réservations</h3><span class="tag">Le client montre son code en caisse</span></div>' +
+      (list.length ? list.map(r => '<div class="bk ' + r.status + '"><b class="mono code">' + r.code + '</b><div><b>' + esc(r.title) + '</b><small>' + esc(GC.meName()) + ' · ' + GC.hm(r.ts) + ' · ' + eur(r.price) + '</small></div>' +
+        (r.status === 'wait' ? '<button class="btn sm" data-act="pickup" data-rid="' + r.id + '">Valider le retrait</button>' : '<span class="okk">✓ Retiré · ticket envoyé</span>') + '</div>').join('')
+        : '<p class="empty">Aucune réservation pour l’instant. Côté client, réservez une offre : elle apparaîtra ici.</p>') + '</div>';
+  }
+
+  function vClients() {
+    const m = cur(), seg = P().seg || 'all', all = GC.customers(m.id);
+    const SEG = { all: ['Tous', () => true], loyal: ['Fidèles', c => c.visits >= 10], sleep: ['À réactiver', c => c.last > 45], fresh: ['Nouveaux', c => c.visits <= 2], nopub: ['Sans publicité', c => c.out || c.channel === 'none' || !c.topics.length] };
+    const rows = all.filter(SEG[seg][1]).slice(0, 14), rel = GC.rel(m.id);
+    const meRow = rel && (rel.follow || myRes(m.id).length) ? '<tr class="me"><td><b>' + esc(GC.meName()) + '</b><small>vous, pendant la démo</small></td><td class="mono">' + (rel.stamps || myRes(m.id).filter(r => r.status === 'done').length) + '</td><td>aujourd’hui</td><td>' +
+      (rel.follow ? GC.CHANNELS[rel.channel].label : 'Non abonné') + '</td><td>' + (rel.topics.length ? rel.topics.map(t => '<span class="pill">' + GC.TOPICS[t].short + '</span>').join('') : '<span class="pill off">aucune publicité</span>') + '</td></tr>' : '';
+    return '<div class="chips">' + Object.keys(SEG).map(k => '<button class="chip' + (k === seg ? ' on' : '') + '" data-act="proSeg" data-seg="' + k + '">' + SEG[k][0] + ' <i class="mono">' + all.filter(SEG[k][1]).length + '</i></button>').join('') +
+      (seg === 'sleep' ? '<button class="btn sm" data-act="newCampaign" data-arg="winback">Relancer ce segment</button>' : '') + '</div>' +
+      '<div class="card"><table class="tbl"><thead><tr><th>Client</th><th>Passages</th><th>Dernière visite</th><th>Canal</th><th>Accords</th></tr></thead><tbody>' + meRow +
+      rows.map(c => '<tr><td><b>' + esc(c.name) + '</b><small>panier moyen ' + eur(c.basket) + '</small></td><td class="mono">' + c.visits + '</td><td>' + (c.last ? 'il y a ' + c.last + ' j' : 'aujourd’hui') + '</td><td>' + (c.out ? '<span class="pill bad">désinscrit</span>' : GC.CHANNELS[c.channel].label) + '</td><td>' +
+        (c.out || !c.topics.length ? '<span class="pill off">aucune publicité</span>' : c.topics.map(t => '<span class="pill">' + GC.TOPICS[t].short + '</span>').join('')) + '</td></tr>').join('') + '</tbody></table>' +
+      '<p class="foot">Fichier fictif généré pour la démo. ' + all.length + ' clients, 14 affichés.</p></div>';
+  }
+
+  function vCampaigns() {
+    const m = cur(), list = GC.S.campaigns.filter(c => c.mid === m.id);
+    return '<div class="card"><div class="card-h"><h3>Messages envoyés</h3><button class="btn sm" data-act="newCampaign" data-arg="blank">+ Nouveau message</button></div>' +
+      (list.length ? list.map(c => '<div class="camp"><div><b>' + esc(c.title) + '</b><small>' + GC.hm(c.ts) + ' · sujet « ' + GC.TOPICS[c.topic].short + ' »</small></div><div class="camp-n"><span class="pill">' + c.ok + ' envoyés</span><span class="pill off">' + c.no + ' exclus</span></div></div>').join('')
+        : '<p class="empty">Aucun envoi. Chaque message passe d’abord par le contrôle des accords.</p>') + '</div>' +
+      '<div class="note">🛡️ Avant chaque envoi, Genius vérifie client par client : a-t-il dit oui à ce sujet, sur ce canal, et ne s’est-il pas désinscrit ? Sinon, il est exclu, sans intervention du commerçant.</div>';
+  }
+
+  function vAutos() {
+    const m = cur(), sim = P().sim, s = m.surplus, a = GC.audience(m.id, GC.KINDS[s.kind].topic);
+    const steps = [['🕕', 'Il est 18 h', 'Déclencheur quotidien'], ['📦', 'Reste-t-il des invendus ?', 'Oui : ' + s.n + ' ' + s.what], ['🧮', 'Offre préparée', s.title + ' · ' + eur(s.price) + ' × ' + s.qty], ['🛡️', 'Accords vérifiés', a.ok + ' destinataires, ' + (a.total - a.ok) + ' exclus'], ['✋', 'Validation humaine', 'Le commerçant garde la main']];
+    return '<div class="cols"><div class="card"><div class="card-h"><h3>Mes règles</h3><span class="tag">Sans code</span></div>' +
+      GC.S.autos.map(r => '<div class="rule"><div><small>QUAND</small><b>' + esc(r.when) + '</b><small>ALORS</small><span>' + esc(r.then) + '</span></div>' +
+        '<div class="rule-a"><button class="switch' + (r.on ? ' on' : '') + '" data-act="toggleAuto" data-id="' + r.id + '" role="switch" aria-checked="' + r.on + '" aria-label="Activer"><i></i></button>' + (r.runnable ? '<button class="btn sm ghosty" data-act="simAuto">Simuler 18 h</button>' : '') + '</div></div>').join('') + '</div>' +
+      '<div class="card flow"><div class="card-h"><h3>Déroulé de la règle anti-gaspi</h3></div>' +
+      steps.map((x, i) => '<div class="fstep ' + (sim == null ? '' : i < sim ? 'done' : i === sim ? 'now' : 'todo') + '"><i>' + x[0] + '</i><div><b>' + x[1] + '</b><small>' + (sim != null && i <= sim ? esc(x[2]) : '…') + '</small></div></div>').join('') +
+      (sim === 4 ? '<button class="btn block" data-act="simValidate">Valider et envoyer</button>' : sim == null ? '<p class="empty">Cliquez « Simuler 18 h » pour voir la règle s’exécuter.</p>' : '') + '</div></div>';
+  }
+
+  function vTrust() {
+    const m = cur(), all = GC.customers(m.id), list = GC.S.consents.filter(c => c.mid === m.id);
+    const yes = all.filter(c => !c.out && c.channel !== 'none' && c.topics.length).length, out = all.filter(c => c.out).length;
+    return '<div class="kpis three"><div class="kpi"><small>Accord publicitaire actif</small><b class="mono">' + yes + '</b><span>au moins un sujet accepté</span></div>' +
+      '<div class="kpi"><small>Fidélité sans publicité</small><b class="mono">' + (all.length - yes - out) + '</b><span>ils ne reçoivent rien, et c’est leur droit</span></div>' +
+      '<div class="kpi"><small>Désinscrits</small><b class="mono">' + out + '</b><span>bloqués sur tous les canaux</span></div></div>' +
+      '<div class="card"><div class="card-h"><h3>Registre des preuves</h3><button class="btn sm ghosty" data-act="exportTrust">Exporter en CSV</button></div>' +
+      (list.length ? '<table class="tbl"><thead><tr><th>Date</th><th>Client</th><th>Action</th><th>Détail</th><th>Version</th><th>Empreinte</th></tr></thead><tbody>' +
+        list.map(c => '<tr><td class="mono">' + GC.dmy(c.ts) + ' ' + GC.hm(c.ts) + '</td><td>' + esc(c.who) + '</td><td><span class="pill ' + (c.action.startsWith('Retrait') ? 'bad' : '') + '">' + c.action + '</span></td><td>' + esc(c.detail) + '</td><td>' + c.form + '</td><td class="mono">' + c.proof + '</td></tr>').join('') + '</tbody></table>'
+        : '<p class="empty">Le registre se remplit à chaque accord, modification ou retrait. Faites-le côté client pour le voir ici.</p>') + '</div>' +
+      '<div class="note">Reprise du concept « Accord 2 clics » : chaque choix est daté, rattaché à une version du formulaire et conservé. Cadre à faire valider par un juriste (CNIL : la prospection par e-mail ou SMS vers un particulier demande en principe son accord préalable).</div>';
+  }
+
+  function vReviews() {
+    const list = GC.S.reviews[cur().id], avg = list.reduce((s, r) => s + r.stars, 0) / list.length;
+    return '<div class="cols"><div class="card"><div class="card-h"><h3>Avis reçus</h3><span class="tag mono">' + avg.toFixed(1).replace('.', ',') + ' / 5 · ' + list.length + ' avis</span></div>' +
+      list.map(r => '<div class="rev' + (r.mine ? ' fresh' : '') + '"><div><b>' + esc(r.who) + '</b><span class="st">' + '★'.repeat(r.stars) + '<i>' + '★'.repeat(5 - r.stars) + '</i></span><small>' + r.ago + '</small></div><p>' + esc(r.text) + '</p></div>').join('') + '</div>' +
+      '<div class="card"><div class="card-h"><h3>Les règles du jeu</h3></div><ul class="rules"><li>✓ Tous les clients sont sollicités, satisfaits ou non.</li><li>✓ Aucun point ni cadeau contre un avis.</li><li>✓ Les avis négatifs remontent au commerçant en premier, pour qu’il réponde.</li><li>✕ Pas de tri pour n’envoyer que les clients contents vers Google.</li></ul><p class="foot">Les règles de Google interdisent de récompenser les avis ou de filtrer les clients sollicités. À revérifier avant lancement.</p></div></div>';
+  }
+
+  const VIEWS = { today: vToday, qr: vQr, offers: vOffers, bookings: vBookings, clients: vClients, campaigns: vCampaigns, autos: vAutos, trust: vTrust, reviews: vReviews };
+
+  GC.renderPro = function () {
+    const p = P(), m = cur(), wait = myRes(m.id).filter(r => r.status === 'wait').length, nav = NAV.find(n => n[0] === p.view);
+    document.getElementById('pro').innerHTML =
+      '<aside class="p-side"><label class="p-shop" style="--c:' + m.color + ';--s:' + m.soft + '"><span class="av">' + m.ico + '</span><select data-change="proMerchant" aria-label="Commerce">' +
+      GC.MERCHANTS.map(x => '<option value="' + x.id + '"' + (x.id === m.id ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select></label>' +
+      '<nav>' + NAV.map(n => '<button class="' + (n[0] === p.view ? 'on' : '') + '" data-act="proView" data-view="' + n[0] + '"><i>' + n[1] + '</i><span>' + n[2] + '</span>' + (n[0] === 'bookings' && wait ? '<b class="badge">' + wait + '</b>' : '') + '</button>').join('') + '</nav>' +
+      '<p class="p-foot">genius pro<br><small>' + esc(m.type) + ' · ' + esc(m.city) + '</small></p></aside>' +
+      '<div class="p-main" data-scroll="pro-' + p.view + '"><header class="p-head"><div><small>' + esc(m.name) + '</small><h2>' + nav[2] + '</h2></div>' +
+      '<button class="btn" data-act="newOffer" data-arg="blank">+ Publier une offre</button></header>' + VIEWS[p.view]() + '</div>';
+  };
+
+  /* ---------- formulaires ---------- */
+  function offerForm(o) {
+    const m = cur(), a = GC.audience(m.id, GC.KINDS[o.kind].topic);
+    return '<h3>Publier une offre</h3><div class="f-grid">' +
+      '<label class="fld wide">Type<select id="ofKind" data-change="offerKind">' + Object.keys(GC.KINDS).map(k => '<option value="' + k + '"' + (k === o.kind ? ' selected' : '') + '>' + GC.KINDS[k].label + '</option>').join('') + '</select></label>' +
+      '<label class="fld wide">Titre<input id="ofTitle" value="' + esc(o.title) + '" placeholder="Ex. : Panier du soir"></label>' +
+      '<label class="fld">Prix (€)<input id="ofPrice" type="number" step="0.1" min="0" value="' + o.price + '"></label>' +
+      '<label class="fld">Prix habituel (€)<input id="ofWas" type="number" step="0.1" min="0" value="' + (o.was || '') + '"></label>' +
+      '<label class="fld">Quantité<input id="ofQty" type="number" min="1" value="' + o.qty + '"></label>' +
+      '<label class="fld">Jusqu’à<input id="ofUntil" value="' + esc(o.until) + '"></label></div>' +
+      '<h4>Qui sera prévenu ? <small>sujet « ' + GC.TOPICS[GC.KINDS[o.kind].topic].short + ' »</small></h4><div id="ofAud">' + audLine(a) + '</div>' +
+      '<div class="row end"><button class="btn ghosty" data-act="closeSheet">Annuler</button><button class="btn" data-act="publishOffer">Publier et prévenir</button></div>';
+  }
+  A.newOffer = function (d) {
+    const m = cur(), s = m.surplus;
+    const o = d.arg === 'surplus' ? { kind: s.kind, title: s.title, price: s.price, was: s.was, qty: s.qty, until: 'ce soir' }
+      : d.arg === 'flash' ? { kind: 'flash', title: 'Heures creuses : -20 % cet après-midi', price: Math.round(s.price * 8) / 10, was: s.price, qty: 15, until: '17 h' }
+        : { kind: s.kind, title: '', price: s.price, was: s.was, qty: 5, until: 'ce soir' };
+    GC.sheet(offerForm(o));
+  };
+  A.offerKind = (d, el) => { document.getElementById('ofAud').innerHTML = audLine(GC.audience(P().mid, GC.KINDS[el.value].topic)); };
+
+  function publish(o) {
+    const m = GC.M(o.mid), topic = GC.KINDS[o.kind].topic, a = GC.audience(m.id, topic), rel = GC.rel(m.id);
+    GC.S.offers.unshift(o);
+    GC.S.campaigns.unshift({ id: GC.uid('k'), ts: Date.now(), mid: m.id, title: o.title, topic, ok: a.ok, no: a.total - a.ok });
+    GC.emit(m.id, '📣', 'Offre publiée : ' + o.title, a.ok + ' clients prévenus · ' + (a.total - a.ok) + ' exclus par le contrôle des accords', 'ok');
+    if (a.me) GC.deliver(m.id, { topic, title: o.title, body: eur(o.price) + (o.was ? ' au lieu de ' + eur(o.was) : '') + ' · ' + o.qty + ' disponibles jusqu’à ' + o.until + '. Réservez en un clic.', oid: o.id });
+    else if (rel && (rel.since || rel.follow)) GC.emit(m.id, '🛡️', 'Envoi bloqué vers ' + GC.meName(), !rel.follow ? 'Ce client a retiré son accord' : rel.channel === 'none' ? 'Il n’a choisi aucun canal' : 'Il n’a pas accepté le sujet « ' + GC.TOPICS[topic].short + ' »', 'bad');
+    GC.done('publish');
+  }
+  A.publishOffer = function () {
+    const g = id => document.getElementById(id).value, title = g('ofTitle').trim();
+    if (!title) return GC.toast('Donnez un titre à l’offre');
+    publish({ id: GC.uid('o'), mid: P().mid, kind: g('ofKind'), title, price: +g('ofPrice') || 0, was: +g('ofWas') || 0, qty: Math.max(1, +g('ofQty') || 1), until: g('ofUntil').trim() || 'ce soir' });
+    GC.sheet(''); P().view = 'today'; GC.render();
+  };
+  A.delOffer = d => { GC.S.offers = GC.S.offers.filter(o => o.id !== d.oid); GC.render(); };
+
+  A.newCampaign = function (d) {
+    const m = cur(), win = d.arg === 'winback', topic = win ? 'promo' : 'news';
+    GC.sheet('<h3>Nouveau message</h3><label class="fld">Sujet du message<select id="cpTopic" data-change="campTopic">' + Object.keys(GC.TOPICS).map(t => '<option value="' + t + '"' + (t === topic ? ' selected' : '') + '>' + GC.TOPICS[t].label + '</option>').join('') + '</select></label>' +
+      '<label class="fld">Titre<input id="cpTitle" value="' + (win ? 'Ça fait longtemps !' : '') + '" placeholder="Ex. : Nouveauté de la semaine"></label>' +
+      '<label class="fld">Message<textarea id="cpBody" rows="3">' + (win ? 'On ne vous a pas vu depuis un moment chez ' + esc(m.name) + '. -10 % sur votre prochain passage, valable 7 jours.' : esc(m.news[0])) + '</textarea></label>' +
+      '<h4>Qui le recevra ?</h4><div id="cpAud">' + audLine(GC.audience(m.id, topic)) + '</div>' +
+      '<div class="row end"><button class="btn ghosty" data-act="closeSheet">Annuler</button><button class="btn" data-act="sendCampaign">Envoyer</button></div>');
+  };
+  A.campTopic = (d, el) => { document.getElementById('cpAud').innerHTML = audLine(GC.audience(P().mid, el.value)); };
+  A.sendCampaign = function () {
+    const m = cur(), topic = document.getElementById('cpTopic').value, title = document.getElementById('cpTitle').value.trim(), body = document.getElementById('cpBody').value.trim();
+    if (!title) return GC.toast('Donnez un titre au message');
+    const a = GC.audience(m.id, topic), rel = GC.rel(m.id);
+    GC.S.campaigns.unshift({ id: GC.uid('k'), ts: Date.now(), mid: m.id, title, topic, ok: a.ok, no: a.total - a.ok });
+    GC.emit(m.id, '✉️', 'Message envoyé : ' + title, a.ok + ' destinataires · ' + (a.total - a.ok) + ' exclus', 'ok');
+    if (a.me) GC.deliver(m.id, { topic, title, body });
+    else if (rel && (rel.since || rel.follow)) GC.emit(m.id, '🛡️', 'Envoi bloqué vers ' + GC.meName(), !rel.follow ? 'Ce client a retiré son accord' : 'Pas d’accord pour le sujet « ' + GC.TOPICS[topic].short + ' »', 'bad');
+    GC.done('publish'); GC.sheet(''); P().view = 'campaigns'; GC.render();
+  };
+
+  /* ---------- actions ---------- */
+  A.proView = d => { P().view = d.view || d.arg; P().sim = null; GC.render(); };
+  A.proMerchant = (d, el) => { P().mid = el.value; P().sim = null; GC.render(); };
+  A.proSeg = d => { P().seg = d.seg; GC.render(); };
+  A.testScan = d => { if (GC.S.mode === 'pro') GC.S.mode = innerWidth < 980 ? 'client' : 'duo'; A.scan({ mid: P().mid, type: d.type }); };
+  A.dlQr = function (d) {
+    const svg = GC.qr(GC.qrUrl(P().mid, d.type), 600).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })); a.download = 'qr-' + P().mid + '-' + d.type + '.svg'; a.click();
+  };
+  A.pickup = function (d) {
+    const r = GC.S.me.res.find(x => x.id === d.rid), m = GC.M(r.mid), rel = GC.ensureRel(m.id); r.status = 'done';
+    GC.S.me.tickets.unshift({ id: GC.uid('t'), mid: m.id, title: r.title, total: r.price, ts: Date.now(), no: String(Math.floor(1e5 + Math.random() * 9e5)) });
+    let gain = '';
+    if (rel.follow) { if (m.loyalty.mode === 'stamps') { rel.stamps++; gain = ' · +1 passage'; } else { const p = Math.round(r.price * 10); rel.points += p; gain = ' · +' + p + ' points'; } }
+    GC.emit(m.id, '✅', 'Retrait validé : ' + r.title, eur(r.price) + ' encaissés' + gain, 'ok');
+    GC.deliver(m.id, { title: 'Votre ticket', body: r.title + ' · ' + eur(r.price) + '. Ticket numérique enregistré' + (gain ? ', fidélité créditée (' + gain.slice(3) + ')' : '') + '.' });
+    GC.done('pickup'); GC.render();
+  };
+  A.toggleAuto = d => { const r = GC.S.autos.find(x => x.id === d.id); r.on = !r.on; GC.render(); };
+  A.simAuto = function () {
+    P().sim = 0; GC.render();
+    const tick = () => { if (P().sim == null || P().sim >= 4 || P().view !== 'autos') return; P().sim++; GC.render(); setTimeout(tick, 900); };
+    setTimeout(tick, 900);
+  };
+  A.simValidate = function () {
+    const m = cur(), s = m.surplus;
+    publish({ id: GC.uid('o'), mid: m.id, kind: s.kind, title: s.title, price: s.price, was: s.was, qty: s.qty, until: 'ce soir' });
+    P().sim = null; P().view = 'today'; GC.render();
+  };
+  A.exportTrust = function () {
+    const rows = [['date', 'client', 'action', 'detail', 'version', 'empreinte']].concat(GC.S.consents.filter(c => c.mid === P().mid).map(c => [new Date(c.ts).toISOString(), c.who, c.action, c.detail, c.form, c.proof]));
+    const csv = '﻿' + rows.map(r => r.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'registre-consentements-' + P().mid + '.csv'; a.click();
+  };
+})();
+
+</script>
+<script>
+/* Page Concept : la vision à présenter, le simulateur, la feuille de route */
+(function () {
+  const GC = window.GC, A = GC.act;
+
+  const TRADES = [
+    ['🥖', 'Boulangerie', 'Invendus du soir', 'Paniers vendus en temps réel'],
+    ['🍽️', 'Restaurant', 'Tables vides', 'Offre ciblée sur les heures creuses'],
+    ['✂️', 'Coiffeur', 'Rendez-vous annulé', 'Alerte à la liste d’attente'],
+    ['💐', 'Fleuriste', 'Fleurs invendues', 'Vente flash avant fermeture'],
+    ['🛒', 'Supérette', 'Dates courtes', 'Démarque et notification'],
+    ['👟', 'Mode', 'Ancienne collection', 'Vente privée aux fidèles'],
+    ['🏋️', 'Salle de sport', 'Abonnés inactifs', 'Relance automatique'],
+    ['🔧', 'Garage', 'Créneaux atelier libres', 'Proposition d’entretien'],
+    ['🏨', 'Hôtel', 'Chambres non réservées', 'Offre de dernière minute'],
+    ['🏬', 'Franchise', 'Campagnes locales en désordre', 'Marketing central, autonomie locale']
+  ];
+  const MODULES = [
+    [1, 'Connect', 'Fichier clients, QR codes, page du commerce'], [1, 'Club', 'Fidélité : tampons, points, récompenses'], [1, 'Trust', 'Accords, préférences, preuves'], [1, 'Ticket', 'Tickets numériques'],
+    [2, 'Reach', 'SMS, e-mail, notifications'], [2, 'Flash', 'Offres limitées, ventes privées'], [2, 'Save', 'Invendus et anti-gaspi'], [2, 'Booking', 'Créneaux et liste d’attente'], [2, 'Reputation', 'Avis et satisfaction'],
+    [3, 'AI', 'Briefing quotidien, prévisions, recommandations'], [3, 'Network', 'Multi-sites et franchises'],
+    [4, 'Life', 'L’app grand public qui réunit tous les commerces']
+  ];
+  const PHASES = [
+    ['Connect', 'Le socle', 'Fichier clients unifié, QR codes, fidélité, tickets numériques, accords, app commerçant.'],
+    ['Growth', 'La monétisation', 'Messages, offres flash, invendus, réservations. Mesure des ventes générées.'],
+    ['Intelligence', 'La différence', 'Prévisions, analyse des stocks, recommandations, automatisations métier.'],
+    ['Life', 'Le réseau', 'App grand public mutualisée, découverte des commerces, offres de proximité.']
+  ];
+  const RISKS = [
+    ['Le parc réel', 'Combien de commerces utilisent Genius chaque jour, et combien paieraient un supplément ?'],
+    ['La qualité des données', 'Stock mal saisi ou clients non identifiés : les recommandations ne valent rien.'],
+    ['La certification de caisse', 'Isoler les nouveaux modules pour ne pas toucher au périmètre certifié.'],
+    ['La simplicité', 'Douze modules ne doivent pas devenir une usine à gaz. Un commerçant, une promesse.'],
+    ['La propriété', 'Code, API, distribution, marque blanche : à écrire noir sur blanc entre les parties.']
+  ];
+
+  function sim() {
+    const g = id => +document.getElementById(id).value, parc = g('sParc'), taux = g('sTaux'), arpu = g('sArpu');
+    const n = Math.round(parc * taux / 100), mrr = n * arpu;
+    document.getElementById('oParc').textContent = GC.num(parc); document.getElementById('oTaux').textContent = taux + ' %'; document.getElementById('oArpu').textContent = arpu + ' €';
+    document.getElementById('rN').textContent = GC.num(n); document.getElementById('rM').textContent = GC.eur(mrr); document.getElementById('rA').textContent = GC.eur(mrr * 12);
+  }
+  A.sim = sim;
+  A.goDemo = () => { GC.S.mode = innerWidth < 980 ? 'client' : 'duo'; GC.render(); scrollTo(0, 0); };
+
+  GC.renderConcept = function () {
+    const el = document.getElementById('concept'); el.dataset.ready = 1;
+    el.innerHTML =
+      '<div class="c-hero"><span class="tag">Proposition pour Genius Commerce</span><h1>Encaissez aujourd’hui.<br>Faites <em>revenir</em> vos clients demain.</h1>' +
+      '<p>La caisse sait déjà ce qui se vend, à qui et quand. Genius en fait le point de départ de la relation client : un QR code, deux clics, et le commerce garde le lien. Sans app obligatoire.</p>' +
+      '<button class="btn big" data-act="goDemo">Voir la démo en direct →</button></div>' +
+
+      '<div class="c-steps"><div><i>1</i><b>Le client scanne</b><p>Un QR en vitrine, en caisse ou sur le ticket. Une page web s’ouvre. Rien à installer, rien à remplir.</p></div>' +
+      '<div><i>2</i><b>Il choisit, ou pas</b><p>Ce qu’il veut recevoir et par quel canal : SMS, e-mail, notification. Une seule coordonnée, seulement si nécessaire.</p></div>' +
+      '<div><i>3</i><b>Le commerçant le voit</b><p>Chaque geste arrive en direct dans Genius. Chaque envoi est filtré par les accords du client.</p></div>' +
+      '<div><i>4</i><b>Le lien dure</b><p>Fidélité, tickets, invendus, créneaux libres. Et une seule app, Genius Life, pour ceux qui veulent tout réunir.</p></div></div>' +
+
+      '<section><h2>Un seul outil <em>au lieu de cinq</em></h2><div class="c-merge"><span>Caisse</span><span>Fidélité & CRM</span><span>Anti-gaspi</span><span>Consentements</span><span>Copilote IA</span><b>→ genius commerce</b></div>' +
+      '<p class="c-note">L’avantage est structurel : un outil de fidélité externe doit se brancher sur la caisse pour obtenir les données. Genius les a déjà. À condition que les données de caisse soient réellement exploitables : c’est le premier point à auditer.</p></section>' +
+
+      '<section><h2>Chaque métier a ses <em>ventes perdues</em></h2><div class="c-trades">' + TRADES.map(t => '<div><i>' + t[0] + '</i><b>' + t[1] + '</b><small>' + t[2] + '</small><span>' + t[3] + '</span></div>').join('') + '</div></section>' +
+
+      '<section><h2>Douze modules, <em>quatre</em> étapes</h2><div class="c-mods">' + MODULES.map(m => '<div class="ph' + m[0] + '"><small>Phase ' + m[0] + '</small><b>' + m[1] + '</b><span>' + m[2] + '</span></div>').join('') + '</div>' +
+      '<div class="c-road">' + PHASES.map((p, i) => '<div class="ph' + (i + 1) + '"><i class="mono">0' + (i + 1) + '</i><b>' + p[0] + '</b><small>' + p[1] + '</small><p>' + p[2] + '</p></div>').join('') + '</div>' +
+      '<p class="c-note">Noms de modules provisoires. On ne développe pas tout en même temps : chaque phase doit se vendre seule.</p></section>' +
+
+      '<section><h2>Ce que ça peut <em class="gold">rapporter</em></h2><div class="c-sim"><div class="c-sliders">' +
+      '<label>Commerces équipés aujourd’hui <b class="mono" id="oParc"></b><input type="range" id="sParc" min="200" max="10000" step="100" value="2000" data-input="sim"></label>' +
+      '<label>Part qui prend le nouveau module <b class="mono" id="oTaux"></b><input type="range" id="sTaux" min="5" max="60" step="1" value="25" data-input="sim"></label>' +
+      '<label>Abonnement moyen en plus, par mois <b class="mono" id="oArpu"></b><input type="range" id="sArpu" min="9" max="99" step="1" value="39" data-input="sim"></label>' +
+      '<p class="c-note">Hypothèses, pas des prévisions. Le parc réel de Genius n’est pas connu : c’est la première question à poser. Chiffre d’affaires HT, pas bénéfice.</p></div>' +
+      '<div class="c-res"><div><small>Commerces abonnés</small><b class="mono" id="rN"></b></div><div><small>Revenu mensuel récurrent</small><b class="mono gold" id="rM"></b></div><div><small>Revenu annuel récurrent</small><b class="mono gold" id="rA"></b></div></div></div>' +
+      '<div class="c-tiers"><div><small>Connect</small><b class="mono">19 €</b><span>Fichier clients, fidélité, QR codes, accords</span></div><div class="mid"><small>Growth</small><b class="mono">49 €</b><span>Connect + messages, offres, invendus, réservations, avis</span></div><div><small>Intelligence</small><b class="mono">89 €</b><span>Growth + copilote IA, analyses, automatisations</span></div></div>' +
+      '<p class="c-note">Tarifs HT par mois et par établissement : hypothèses à tester, hors abonnement caisse et hors coût des SMS. Réseaux et marque blanche sur devis.</p></section>' +
+
+      '<section><h2>Cinq points à <em>verrouiller</em> avant de chiffrer</h2><div class="c-risks">' + RISKS.map((r, i) => '<div><i class="mono">' + (i + 1) + '</i><b>' + r[0] + '</b><p>' + r[1] + '</p></div>').join('') + '</div>' +
+      '<p class="c-note">Non vérifié à ce stade : le code actuel de Genius, ses API, ses contrats et ses chiffres. Les règles CNIL (prospection) et Google (avis) citées dans la démo sont à faire confirmer par un juriste.</p></section>';
+    sim();
+  };
+})();
+
+</script>
+<script>GC.boot()</script>
+</body>
+</html>
